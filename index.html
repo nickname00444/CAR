@@ -33,23 +33,29 @@
 
     .exam-center-badge {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 5px 10px; border-radius: 999px;
-      background: rgba(15, 23, 42, 0.92); color: #f8fafc;
+      padding: 6px 11px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94); color: #f8fafc;
       border: 2px solid #38bdf8; font-size: 11px; font-weight: 800;
       white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-      pointer-events: none;
+      cursor: pointer;
+    }
+    .exam-center-badge.editing {
+      border-color: #facc15;
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.35);
     }
     .exam-center-dot {
       width: 8px; height: 8px; border-radius: 50%; background: #38bdf8;
     }
+    .exam-center-badge.editing .exam-center-dot { background: #facc15; }
 
+    /* 상단 상태바 */
     .top-bar {
       position: fixed; top: 10px; left: 10px; right: 10px; z-index: 1000;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       pointer-events: none;
     }
     .status-pill {
-      pointer-events: auto; background: rgba(15, 23, 42, 0.9); color: #fff;
+      pointer-events: auto; background: rgba(15, 23, 42, 0.92); color: #fff;
       padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
       display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.35);
       backdrop-filter: blur(6px);
@@ -57,48 +63,72 @@
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
     .dot.ok { background: #22c55e; }
     .dot.err { background: #ef4444; }
+    .top-actions { display: flex; gap: 6px; pointer-events: auto; }
     .compass-btn {
-      pointer-events: auto; width: 38px; height: 38px; border-radius: 50%; border: none;
-      background: rgba(15, 23, 42, 0.9); color: #fff; font-size: 16px; font-weight: 800;
+      width: 38px; height: 38px; border-radius: 50%; border: none;
+      background: rgba(15, 23, 42, 0.92); color: #fff; font-size: 15px; font-weight: 800;
       box-shadow: 0 2px 10px rgba(0,0,0,0.35); cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
 
+    /* 시험장 위치 변경 안내 배너 */
+    .exam-edit-bar {
+      position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 1200;
+      background: rgba(15, 23, 42, 0.96); border: 2px solid #facc15; color: #fef08a;
+      padding: 8px 14px; border-radius: 14px; font-size: 12px; font-weight: 800;
+      display: none; align-items: center; gap: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      white-space: nowrap;
+    }
+    .exam-edit-bar.show { display: flex; }
+
+    /* 내비게이션 상단 다음 안내 배너 */
     .nav-banner {
-      position: fixed; top: 56px; left: 12px; right: 12px; z-index: 1000;
-      background: rgba(15, 23, 42, 0.94); color: #fff; border: 1px solid rgba(59,130,246,0.5);
-      border-radius: 16px; padding: 12px 16px; display: none; align-items: center; gap: 12px;
+      position: fixed; top: 58px; left: 12px; right: 12px; z-index: 1000;
+      background: rgba(15, 23, 42, 0.94); color: #fff; border: 1px solid rgba(59,130,246,0.55);
+      border-radius: 16px; padding: 11px 15px; display: none; align-items: center; gap: 12px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.45);
     }
     .nav-banner.show { display: flex; }
     .nav-icon {
-      min-width: 48px; height: 48px; border-radius: 12px; background: #2563eb;
+      min-width: 46px; height: 46px; border-radius: 12px; background: #2563eb;
       display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900;
     }
-    .nav-dist { font-size: 24px; font-weight: 900; color: #60a5fa; line-height: 1.1; }
+    .nav-dist { font-size: 23px; font-weight: 900; color: #60a5fa; line-height: 1.1; }
     .nav-text { font-size: 14px; font-weight: 700; color: #f1f5f9; }
     .nav-lane { font-size: 12px; font-weight: 800; color: #fde047; margin-top: 2px; }
 
+    /* 내비게이션 모드 왼쪽 중간 대형 속도계 */
     .speedometer {
-      position: fixed; left: 14px; bottom: 86px; z-index: 1000;
-      width: 104px; height: 104px; border-radius: 50%;
+      position: fixed; left: 12px; top: 50%; transform: translateY(-50%); z-index: 1000;
+      width: 98px; height: 98px; border-radius: 50%;
       background: rgba(15, 23, 42, 0.94); border: 4px solid #3b82f6;
       color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center;
       box-shadow: 0 6px 24px rgba(0,0,0,0.55); pointer-events: none;
     }
     .speedometer.show { display: flex; }
-    .speed-val { font-size: 38px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+    .speed-val { font-size: 36px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
     .speed-unit { font-size: 11px; font-weight: 700; color: #93c5fd; margin-top: 2px; }
 
+    /* 좌측 하단 고정 새로고침 버튼 (겹침 방지) */
+    .refresh-fab {
+      position: fixed; left: 10px; bottom: 12px; z-index: 1100;
+      width: 42px; height: 42px; border-radius: 12px; border: none;
+      background: rgba(15, 23, 42, 0.95); color: #f8fafc; border: 1px solid #475569;
+      font-size: 18px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* 하단 컨트롤 바 (새로고침 버튼 오른쪽 공간 확보 + 시뮬레이션 바 겹침 방지) */
     .bottom-bar {
-      position: fixed; bottom: 12px; left: 10px; right: 10px; z-index: 1000;
+      position: fixed; bottom: 12px; left: 58px; right: 10px; z-index: 1000;
       display: flex; flex-direction: column; gap: 8px; pointer-events: none;
     }
     .btn-row {
-      display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; pointer-events: auto;
+      display: flex; gap: 6px; justify-content: flex-start; flex-wrap: wrap; pointer-events: auto;
     }
     .btn {
-      border: none; border-radius: 12px; padding: 9px 11px; font-size: 12px; font-weight: 700;
-      color: #fff; background: rgba(30, 41, 59, 0.92); cursor: pointer;
+      border: none; border-radius: 12px; padding: 9px 10px; font-size: 12px; font-weight: 700;
+      color: #fff; background: rgba(30, 41, 59, 0.94); cursor: pointer;
       box-shadow: 0 2px 8px rgba(0,0,0,0.3); backdrop-filter: blur(6px);
       display: flex; align-items: center; gap: 4px;
     }
@@ -108,29 +138,31 @@
     .btn.amber { background: #d97706; }
 
     .sim-bar {
-      pointer-events: auto; background: rgba(15, 23, 42, 0.94); color: #fff;
-      padding: 8px 12px; border-radius: 14px; display: none; align-items: center; gap: 8px; font-size: 12px;
-      border: 1px solid #334155;
+      pointer-events: auto; background: rgba(15, 23, 42, 0.96); color: #fff;
+      padding: 8px 10px; border-radius: 14px; display: none; align-items: center; gap: 6px; font-size: 12px;
+      border: 1px solid #3b82f6; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
     }
     .sim-bar.show { display: flex; }
-    .sim-bar input[type="range"] { flex: 1; accent-color: #3b82f6; min-width: 70px; }
+    .sim-bar input[type="range"] { flex: 1; accent-color: #3b82f6; min-width: 60px; }
     .sim-select {
       background: #1e293b; color: #fff; border: 1px solid #475569;
       border-radius: 6px; padding: 4px 6px; font-size: 11px; font-weight: 700;
     }
 
+    /* 모달 공통 */
     .modal-overlay {
       position: fixed; inset: 0; z-index: 3000;
-      background: rgba(2, 6, 23, 0.55); display: none;
+      background: rgba(2, 6, 23, 0.65); display: none;
       align-items: center; justify-content: center; padding: 16px;
     }
     .modal-overlay.open { display: flex; }
     .pin-modal {
-      width: 100%; max-width: 320px; background: #0f172a; color: #f8fafc;
+      width: 100%; max-width: 330px; background: #0f172a; color: #f8fafc;
       border: 1px solid #334155; border-radius: 18px; padding: 16px;
-      box-shadow: 0 14px 40px rgba(0,0,0,0.55);
+      box-shadow: 0 14px 40px rgba(0,0,0,0.6);
     }
-    .pin-modal h3 { font-size: 15px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .pin-modal h3 { font-size: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .pin-modal p { font-size: 13px; color: #cbd5e1; line-height: 1.45; }
     .pin-modal label { display: block; font-size: 11px; color: #94a3b8; font-weight: 700; margin: 8px 0 4px; }
     .pin-modal select, .pin-modal input {
       width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid #475569;
@@ -138,11 +170,12 @@
     }
     .pin-modal .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
 
+    /* 서랍 */
     .drawer {
-      position: fixed; bottom: 0; left: 0; right: 0; max-height: 74vh; z-index: 2000;
+      position: fixed; bottom: 0; left: 0; right: 0; max-height: 76vh; z-index: 2000;
       background: #0f172a; color: #f8fafc; border-radius: 20px 20px 0 0;
       transform: translateY(105%); transition: transform 0.25s ease;
-      display: flex; flex-direction: column; box-shadow: 0 -8px 30px rgba(0,0,0,0.5);
+      display: flex; flex-direction: column; box-shadow: 0 -8px 30px rgba(0,0,0,0.55);
     }
     .drawer.open { transform: translateY(0); }
     .drawer-header {
@@ -150,10 +183,15 @@
       display: flex; justify-content: space-between; align-items: center;
     }
     .drawer-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-    .input-row { display: flex; gap: 6px; }
+    .input-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .input-row input {
-      flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid #475569;
+      flex: 1; min-width: 150px; padding: 10px 12px; border-radius: 10px; border: 1px solid #475569;
       background: #1e293b; color: #fff; font-size: 13px;
+    }
+    .loaded-banner {
+      background: rgba(37, 99, 235, 0.18); border: 1px solid #3b82f6;
+      border-radius: 10px; padding: 8px 10px; font-size: 12px; color: #bfdbfe;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .section-title { font-size: 12px; color: #94a3b8; font-weight: 700; margin-top: 4px; }
     .pin-item, .course-item {
@@ -174,6 +212,8 @@
       border: none; background: #334155; color: #fff; border-radius: 6px;
       padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
+    .mini-btn.blue { background: #2563eb; }
+    .mini-btn.green { background: #16a34a; }
     .mini-btn.del { background: #dc2626; }
 
     .pin-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
@@ -212,7 +252,15 @@
       <span id="dbDot" class="dot"></span>
       <span id="dbText">DB 연결 중...</span>
     </div>
-    <button class="compass-btn" id="compassBtn" title="시험장 이동 / 정북 정렬">N</button>
+    <div class="top-actions">
+      <button class="compass-btn" id="compassBtn" title="시험장 이동 / 정북 정렬">N</button>
+    </div>
+  </div>
+
+  <div class="exam-edit-bar" id="examEditBar">
+    <span>지도를 눌러 시험장 위치 선택</span>
+    <button class="mini-btn green" id="saveExamCenterBtn">저장</button>
+    <button class="mini-btn" id="cancelExamCenterBtn">취소</button>
   </div>
 
   <div class="nav-banner" id="navBanner">
@@ -229,16 +277,18 @@
     <div class="speed-unit">km/h</div>
   </div>
 
+  <button class="refresh-fab" id="refreshBtn" title="새로고침">↻</button>
+
   <div class="bottom-bar">
     <div class="sim-bar" id="simBar">
       <button class="mini-btn" id="simPlayBtn">▶</button>
       <input type="range" id="simSlider" min="0" max="1000" value="0" />
       <select class="sim-select" id="simSpeedSelect" title="시뮬레이션 속도 선택">
-        <option value="0.25">0.25x 아주느림</option>
-        <option value="0.5" selected>0.5x 느림</option>
-        <option value="1">1x 보통</option>
-        <option value="2">2x 빠름</option>
-        <option value="4">4x 매우빠름</option>
+        <option value="0.25">0.25x</option>
+        <option value="0.5" selected>0.5x</option>
+        <option value="1">1x</option>
+        <option value="2">2x</option>
+        <option value="4">4x</option>
       </select>
       <button class="mini-btn" id="simSpeedBtn" title="배속 순환">0.5x</button>
       <button class="mini-btn del" id="simCloseBtn">✕</button>
@@ -247,13 +297,13 @@
       <button class="btn" id="navModeBtn">🧭 내비 모드</button>
       <button class="btn" id="gpsBtn">📍 내 위치</button>
       <button class="btn active" id="routeModeBtn">📏 핀 순서 직결</button>
-      <button class="btn active" id="ttsBtn">🔊 음성 켜짐</button>
       <button class="btn" id="wakeBtn">☀️ 화면유지</button>
       <button class="btn amber" id="simToggleBtn">🚗 시뮬</button>
       <button class="btn green" id="drawerBtn">📂 목록·저장</button>
     </div>
   </div>
 
+  <!-- 핀 설정 모달 -->
   <div class="modal-overlay" id="pinModalOverlay">
     <div class="pin-modal">
       <h3>
@@ -267,28 +317,73 @@
       <label for="modalMemoInput">메모</label>
       <input type="text" id="modalMemoInput" placeholder="예: 진입 전 서행" />
       <div class="modal-actions">
-        <button class="btn active" style="flex:1;justify-content:center;" id="savePinModalBtn">저장</button>
+        <button class="btn active" style="flex:1;justify-content:center;" id="savePinModalBtn">적용</button>
         <button class="btn red" id="delPinModalBtn">삭제</button>
       </div>
     </div>
   </div>
 
+  <!-- 새로고침 확인 모달 -->
+  <div class="modal-overlay" id="refreshModalOverlay">
+    <div class="pin-modal">
+      <h3>새로고침</h3>
+      <p>새로고침 하시겠습니까?<br/>화면에 띄워졌던 코스가 사라집니다.</p>
+      <div class="modal-actions">
+        <button class="btn green" style="flex:1;justify-content:center;" id="confirmRefreshYes">예</button>
+        <button class="btn" style="flex:1;justify-content:center;" id="confirmRefreshNo">아니오</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 코스 삭제 비밀번호 모달 -->
+  <div class="modal-overlay" id="deletePwModalOverlay">
+    <div class="pin-modal">
+      <h3>코스 삭제</h3>
+      <p id="deleteTargetLabel">삭제하려면 비밀번호를 입력하세요.</p>
+      <label for="deletePwInput">비밀번호</label>
+      <input type="password" id="deletePwInput" inputmode="numeric" placeholder="비밀번호 입력" />
+      <div class="modal-actions">
+        <button class="btn red" style="flex:1;justify-content:center;" id="confirmDeletePwBtn">삭제</button>
+        <button class="btn" style="flex:1;justify-content:center;" id="cancelDeletePwBtn">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 코스 이름 변경 모달 -->
+  <div class="modal-overlay" id="renameModalOverlay">
+    <div class="pin-modal">
+      <h3>코스 이름 변경</h3>
+      <label for="renameCourseInput">새 코스 이름</label>
+      <input type="text" id="renameCourseInput" placeholder="새 코스 이름 입력" />
+      <div class="modal-actions">
+        <button class="btn green" style="flex:1;justify-content:center;" id="confirmRenameBtn">저장</button>
+        <button class="btn" style="flex:1;justify-content:center;" id="cancelRenameBtn">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 서랍 -->
   <div class="drawer" id="drawer">
     <div class="drawer-header">
-      <strong>핀 순서·차선·행동 관리 &amp; DB 저장</strong>
+      <strong>핀 순서·코스 관리 &amp; DB 저장</strong>
       <button class="mini-btn" id="closeDrawerBtn">닫기 ✕</button>
     </div>
     <div class="drawer-body">
+      <div class="loaded-banner" id="loadedCourseBanner" style="display:none;">
+        <span id="loadedCourseText">불러온 코스 없음</span>
+        <button class="mini-btn blue" id="overwriteCourseBtn">현재 코스에 덮어쓰기 저장</button>
+      </div>
+
       <div class="input-row">
-        <input type="text" id="courseNameInput" placeholder="코스 이름 입력 (예: 용인 A코스)" />
-        <button class="btn green" id="saveCourseBtn">저장</button>
+        <input type="text" id="courseNameInput" placeholder="새 코스 이름 입력 (예: 용인 A코스)" />
+        <button class="btn green" id="saveCourseBtn">새로 저장</button>
         <button class="btn red" id="clearPinsBtn">초기화</button>
       </div>
 
       <div class="section-title">저장된 코스 (Firebase 실시간 동기화)</div>
       <div id="savedCoursesList" style="display:flex;flex-direction:column;gap:6px;"></div>
 
-      <div class="section-title">현재 핀 순서 (지도 터치로 추가 · 끌어서 이동)</div>
+      <div class="section-title">현재 핀 순서 (지도 터치로 추가 · 핀 눌러 수정)</div>
       <div id="pinsList" style="display:flex;flex-direction:column;gap:6px;"></div>
     </div>
   </div>
@@ -296,7 +391,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, push, onValue, remove, update, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCkXBarzMmjEHyIzSFUObG1OMnZrEJh_nk",
@@ -311,8 +406,10 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const coursesRef = ref(db, "courses");
+    const examCenterRef = ref(db, "settings/examCenter");
 
-    let examCenterLatLng = [37.28561, 127.10592];
+    const DELETE_PW = "0527";
+    const DEFAULT_EXAM_CENTER = [37.28561, 127.10592];
 
     const ACTIONS = {
       straight: { label: "직진", icon: "↑" },
@@ -334,7 +431,14 @@
     };
 
     const SPEED_STEPS = [0.25, 0.5, 1, 2, 4];
-    const BASE_SIM_MPS = 12; // 1x 기준 약 43 km/h (0.5x는 약 22 km/h, 0.25x는 약 11 km/h)
+    const BASE_SIM_MPS = 12;
+
+    let examCenterLatLng = loadLocalExamCenter();
+    let editingExamCenter = false;
+    let draftExamCenter = null;
+
+    let loadedCourseId = null;
+    let loadedCourseName = "";
 
     let pins = [];
     let markers = [];
@@ -346,7 +450,6 @@
     let routeMode = "direct";
     let activePinIdx = 0;
     let navMode = false;
-    let ttsEnabled = true;
     let wakeLock = null;
     let gpsWatchId = null;
     let userMarker = null;
@@ -358,6 +461,18 @@
     let simMeters = 0;
     let announced = new Set();
     let editingPinIdx = null;
+    let pendingDeleteKey = null;
+    let pendingRenameKey = null;
+
+    function loadLocalExamCenter() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("saved_exam_center") || "null");
+        if (saved && typeof saved.lat === "number" && typeof saved.lng === "number") {
+          return [saved.lat, saved.lng];
+        }
+      } catch {}
+      return [...DEFAULT_EXAM_CENTER];
+    }
 
     const map = L.map("map", { zoomControl: false }).setView(examCenterLatLng, 16);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -365,35 +480,65 @@
       maxZoom: 19
     }).addTo(map);
 
-    const examCenterMarker = L.marker(examCenterLatLng, {
-      interactive: false,
-      zIndexOffset: 200,
-      icon: L.divIcon({
+    function createExamIcon(isEditing) {
+      return L.divIcon({
         className: "",
-        html: `<div class="exam-center-badge upright"><span class="exam-center-dot"></span>용인운전면허시험장</div>`,
-        iconSize: [148, 28],
-        iconAnchor: [74, 14]
-      })
+        html: `<div class="exam-center-badge upright ${isEditing ? "editing" : ""}"><span class="exam-center-dot"></span>운전면허시험장</div>`,
+        iconSize: [132, 28],
+        iconAnchor: [66, 14]
+      });
+    }
+
+    const examCenterMarker = L.marker(examCenterLatLng, {
+      interactive: true,
+      zIndexOffset: 300,
+      icon: createExamIcon(false)
     }).addTo(map);
 
-    (async function refineExamCenterLocation() {
+    const examEditBar = document.getElementById("examEditBar");
+
+    examCenterMarker.on("click", (ev) => {
+      L.DomEvent.stopPropagation(ev);
+      if (navMode) return;
+      editingExamCenter = true;
+      draftExamCenter = [...examCenterLatLng];
+      examCenterMarker.setIcon(createExamIcon(true));
+      examEditBar.classList.add("show");
+      speak("운전면허시험장 위치 변경 모드입니다. 지도를 눌러 새 위치를 고른 뒤 저장하세요.");
+    });
+
+    document.getElementById("saveExamCenterBtn").onclick = async () => {
+      if (!draftExamCenter) return;
+      examCenterLatLng = [...draftExamCenter];
+      examCenterMarker.setLatLng(examCenterLatLng);
+      localStorage.setItem("saved_exam_center", JSON.stringify({ lat: examCenterLatLng[0], lng: examCenterLatLng[1] }));
       try {
-        const q = encodeURIComponent("경기도 용인시 기흥구 용구대로 2267");
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${q}`);
-        const list = await res.json();
-        if (list && list[0]) {
-          const lat = parseFloat(list[0].lat);
-          const lon = parseFloat(list[0].lon);
-          if (!isNaN(lat) && !isNaN(lon)) {
-            examCenterLatLng = [lat, lon];
-            examCenterMarker.setLatLng(examCenterLatLng);
-            if (!lastPos && pins.length === 0) {
-              map.setView(examCenterLatLng, 16);
-            }
-          }
-        }
-      } catch (e) {}
-    })();
+        await set(examCenterRef, { lat: examCenterLatLng[0], lng: examCenterLatLng[1], updatedAt: Date.now() });
+      } catch {}
+      editingExamCenter = false;
+      draftExamCenter = null;
+      examCenterMarker.setIcon(createExamIcon(false));
+      examEditBar.classList.remove("show");
+      speak("운전면허시험장 위치가 저장되었습니다.");
+    };
+
+    document.getElementById("cancelExamCenterBtn").onclick = () => {
+      editingExamCenter = false;
+      draftExamCenter = null;
+      examCenterMarker.setLatLng(examCenterLatLng);
+      examCenterMarker.setIcon(createExamIcon(false));
+      examEditBar.classList.remove("show");
+    };
+
+    // Firebase에 저장된 시험장 위치 동기화 (로컬 저장 값이 없을 때만 또는 최신 값 반영)
+    onValue(examCenterRef, (snap) => {
+      const val = snap.val();
+      if (val && typeof val.lat === "number" && typeof val.lng === "number" && !editingExamCenter) {
+        examCenterLatLng = [val.lat, val.lng];
+        examCenterMarker.setLatLng(examCenterLatLng);
+        localStorage.setItem("saved_exam_center", JSON.stringify(val));
+      }
+    });
 
     const mapRotator = document.getElementById("mapRotator");
     const compassBtn = document.getElementById("compassBtn");
@@ -407,6 +552,78 @@
     const navText = document.getElementById("navText");
     const navLane = document.getElementById("navLane");
 
+    // 소리 항상 켜짐 + 모바일/브라우저 출력 안정화
+    let audioUnlocked = false;
+    function unlockAudio() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          const buf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start(0);
+          if (ctx.state === "suspended") ctx.resume();
+        }
+      } catch {}
+    }
+    document.addEventListener("pointerdown", unlockAudio, { once: false, passive: true });
+
+    let ttsQueue = [];
+    let ttsSpeaking = false;
+    function speak(text) {
+      if (!("speechSynthesis" in window) || !text) return;
+      unlockAudio();
+      ttsQueue.push(text);
+      flushTtsQueue();
+    }
+
+    function flushTtsQueue() {
+      if (ttsSpeaking || ttsQueue.length === 0) return;
+      const nextText = ttsQueue.shift();
+      try {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        const utter = new SpeechSynthesisUtterance(nextText);
+        utter.lang = "ko-KR";
+        utter.rate = 1.05;
+        utter.volume = 1.0;
+        ttsSpeaking = true;
+
+        const fallbackTimer = setTimeout(() => {
+          ttsSpeaking = false;
+          flushTtsQueue();
+        }, 6000);
+
+        utter.onend = () => {
+          clearTimeout(fallbackTimer);
+          ttsSpeaking = false;
+          flushTtsQueue();
+        };
+        utter.onerror = () => {
+          clearTimeout(fallbackTimer);
+          ttsSpeaking = false;
+          flushTtsQueue();
+        };
+        window.speechSynthesis.speak(utter);
+      } catch {
+        ttsSpeaking = false;
+      }
+    }
+
+    function updateLoadedCourseBanner() {
+      const banner = document.getElementById("loadedCourseBanner");
+      const text = document.getElementById("loadedCourseText");
+      if (loadedCourseId) {
+        banner.style.display = "flex";
+        text.textContent = `수정 중: ${loadedCourseName}`;
+      } else {
+        banner.style.display = "none";
+      }
+    }
+
     const pinModalOverlay = document.getElementById("pinModalOverlay");
     const pinModalTitle = document.getElementById("pinModalTitle");
     const modalActionSelect = document.getElementById("modalActionSelect");
@@ -416,67 +633,11 @@
     modalActionSelect.innerHTML = Object.entries(ACTIONS).map(([k, v]) => `<option value="${k}">${v.icon} ${v.label}</option>`).join("");
     modalLaneSelect.innerHTML = Object.entries(LANES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("");
 
-    function stopSimulation() {
-      if (simTimer) {
-        clearInterval(simTimer);
-        simTimer = null;
-      }
-      simLastTick = 0;
-      document.getElementById("simPlayBtn").textContent = "▶";
-      document.getElementById("simBar").classList.remove("show");
-    }
-
-    function clearRouteLayer() {
-      routeVersion++;
-      if (routeLine) {
-        map.removeLayer(routeLine);
-        routeLine = null;
-      }
-      routeCoords = [];
-      segLengths = [];
-      totalRouteMeters = 0;
-      simMeters = 0;
-      stopSimulation();
-    }
-
-    function buildRouteMetrics() {
-      segLengths = [];
-      totalRouteMeters = 0;
-      for (let i = 0; i < routeCoords.length - 1; i++) {
-        const d = haversine(routeCoords[i][0], routeCoords[i][1], routeCoords[i + 1][0], routeCoords[i + 1][1]);
-        segLengths.push(d);
-        totalRouteMeters += d;
-      }
-    }
-
-    function sampleRouteAtMeters(meters) {
-      if (!routeCoords.length) return null;
-      if (routeCoords.length === 1 || totalRouteMeters <= 0) {
-        return { pt: routeCoords[0], heading: 0 };
-      }
-      const clamped = Math.max(0, Math.min(totalRouteMeters, meters));
-      let acc = 0;
-      for (let i = 0; i < segLengths.length; i++) {
-        const len = segLengths[i];
-        if (acc + len >= clamped || i === segLengths.length - 1) {
-          const t = len > 0 ? (clamped - acc) / len : 0;
-          const a = routeCoords[i];
-          const b = routeCoords[i + 1];
-          const lat = a[0] + (b[0] - a[0]) * t;
-          const lng = a[1] + (b[1] - a[1]) * t;
-          const heading = calcBearing(a[0], a[1], b[0], b[1]);
-          return { pt: [lat, lng], heading };
-        }
-        acc += len;
-      }
-      return { pt: routeCoords[routeCoords.length - 1], heading: 0 };
-    }
-
     function openPinModal(idx) {
       editingPinIdx = idx;
       const p = pins[idx];
       if (!p) return;
-      pinModalTitle.textContent = `${idx + 1}번 핀 설정`;
+      pinModalTitle.textContent = `${idx + 1}번 핀 수정`;
       modalActionSelect.value = p.action || "straight";
       modalLaneSelect.value = p.lane || "none";
       modalMemoInput.value = p.memo || "";
@@ -505,6 +666,44 @@
       removePinAt(editingPinIdx);
       closePinModal();
     };
+
+    function stopSimulation() {
+      if (simTimer) {
+        clearInterval(simTimer);
+        simTimer = null;
+      }
+      simLastTick = 0;
+      document.getElementById("simPlayBtn").textContent = "▶";
+      document.getElementById("simBar").classList.remove("show");
+    }
+
+    function clearRouteLayer() {
+      routeVersion++;
+      if (routeLine) {
+        map.removeLayer(routeLine);
+        routeLine = null;
+      }
+      routeCoords = [];
+      segLengths = [];
+      totalRouteMeters = 0;
+      simMeters = 0;
+      stopSimulation();
+    }
+
+    function clearDisplayedCourse() {
+      pins = [];
+      activePinIdx = 0;
+      loadedCourseId = null;
+      loadedCourseName = "";
+      announced.clear();
+      updateLoadedCourseBanner();
+      renderPins();
+      clearRouteLayer();
+      if (userMarker) {
+        map.removeLayer(userMarker);
+        userMarker = null;
+      }
+    }
 
     function setRotation(deg) {
       mapRotation = ((deg % 360) + 360) % 360;
@@ -535,13 +734,35 @@
       return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
     }
 
-    function speak(text) {
-      if (!ttsEnabled || !("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "ko-KR";
-      u.rate = 1.05;
-      window.speechSynthesis.speak(u);
+    function buildRouteMetrics() {
+      segLengths = [];
+      totalRouteMeters = 0;
+      for (let i = 0; i < routeCoords.length - 1; i++) {
+        const d = haversine(routeCoords[i][0], routeCoords[i][1], routeCoords[i + 1][0], routeCoords[i + 1][1]);
+        segLengths.push(d);
+        totalRouteMeters += d;
+      }
+    }
+
+    function sampleRouteAtMeters(meters) {
+      if (!routeCoords.length) return null;
+      if (routeCoords.length === 1 || totalRouteMeters <= 0) return { pt: routeCoords[0], heading: 0 };
+      const clamped = Math.max(0, Math.min(totalRouteMeters, meters));
+      let acc = 0;
+      for (let i = 0; i < segLengths.length; i++) {
+        const len = segLengths[i];
+        if (acc + len >= clamped || i === segLengths.length - 1) {
+          const t = len > 0 ? (clamped - acc) / len : 0;
+          const a = routeCoords[i];
+          const b = routeCoords[i + 1];
+          return {
+            pt: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t],
+            heading: calcBearing(a[0], a[1], b[0], b[1])
+          };
+        }
+        acc += len;
+      }
+      return { pt: routeCoords[routeCoords.length - 1], heading: 0 };
     }
 
     onValue(coursesRef, (snapshot) => {
@@ -557,6 +778,11 @@
     });
 
     map.on("click", (e) => {
+      if (editingExamCenter) {
+        draftExamCenter = [e.latlng.lat, e.latlng.lng];
+        examCenterMarker.setLatLng(draftExamCenter);
+        return;
+      }
       if (navMode) return;
       const action = pins.length === 0 ? "start" : "straight";
       pins.push({ lat: e.latlng.lat, lng: e.latlng.lng, action, lane: "none", memo: "" });
@@ -720,20 +946,14 @@
           let diff = headingDeg - mapRotation;
           if (diff > 180) diff -= 360;
           if (diff < -180) diff += 360;
-          if (Math.abs(diff) > 3) {
-            setRotation(mapRotation + diff * 0.45);
-          }
+          if (Math.abs(diff) > 3) setRotation(mapRotation + diff * 0.45);
         }
       }
 
       if (pins.length >= 1) {
         if (activePinIdx >= pins.length) activePinIdx = pins.length - 1;
-        const currentTarget = pins[activePinIdx];
-        const distToTarget = haversine(lat, lng, currentTarget.lat, currentTarget.lng);
-
-        if (distToTarget < 25 && activePinIdx < pins.length - 1) {
-          activePinIdx++;
-        }
+        const distToTarget = haversine(lat, lng, pins[activePinIdx].lat, pins[activePinIdx].lng);
+        if (distToTarget < 25 && activePinIdx < pins.length - 1) activePinIdx++;
 
         const targetPin = pins[activePinIdx];
         const dist = Math.round(haversine(lat, lng, targetPin.lat, targetPin.lng));
@@ -805,38 +1025,113 @@
         box.innerHTML = `<div style="color:#94a3b8;font-size:12px;">저장된 코스가 없습니다.</div>`;
         return;
       }
-      box.innerHTML = entries.map(([key, c]) => `
+      window._courseCache = data;
+      box.innerHTML = entries.map(([key, c]) => {
+        const safeName = (c.name || "이름 없음").replace(/'/g, "&#39;");
+        return `
         <div class="course-item">
           <div>
             <strong>${c.name || "이름 없음"}</strong>
             <div style="font-size:11px;color:#94a3b8;">핀 ${(c.pins || []).length}개</div>
           </div>
-          <div style="display:flex;gap:4px;">
-            <button class="mini-btn" onclick="window._loadCourse('${key}')">불러오기</button>
-            <button class="mini-btn del" onclick="window._deleteCourse('${key}')">삭제</button>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button class="mini-btn blue" onclick="window._loadCourse('${key}')">불러오기</button>
+            <button class="mini-btn" onclick="window._openRenameCourse('${key}')">이름변경</button>
+            <button class="mini-btn del" onclick="window._openDeleteCourse('${key}')">삭제</button>
           </div>
-        </div>
-      `).join("");
-      window._courseCache = data;
+        </div>`;
+      }).join("");
     }
 
+    // 새 코스 불러오기: 이전 코스 즉시 삭제 후 선택 코스 표시 + 음성 안내
     window._loadCourse = (key) => {
       const c = (window._courseCache || {})[key];
       if (!c || !c.pins) return;
+      clearDisplayedCourse();
+      loadedCourseId = key;
+      loadedCourseName = c.name || "이름 없음";
+      updateLoadedCourseBanner();
       pins = c.pins.map((p) => ({ ...p }));
-      activePinIdx = 0;
-      announced.clear();
       renderPins();
       drawRoute().then(() => {
-        if (routeLine) map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
+        if (routeLine) map.fitBounds(routeLine.getBounds(), { padding: [50, 50] });
       });
       document.getElementById("drawer").classList.remove("open");
-      speak(`${c.name} 코스를 불러왔습니다.`);
+      speak(`${loadedCourseName} 코스가 불러와졌습니다.`);
     };
 
-    window._deleteCourse = async (key) => {
-      if (!confirm("이 코스를 삭제할까요?")) return;
-      await remove(ref(db, `courses/${key}`));
+    // 현재 불러온 코스에 수정된 핀 덮어쓰기 저장
+    document.getElementById("overwriteCourseBtn").onclick = async () => {
+      if (!loadedCourseId || !pins.length) return;
+      await update(ref(db, `courses/${loadedCourseId}`), {
+        pins,
+        updatedAt: Date.now()
+      });
+      speak(`${loadedCourseName} 코스가 수정 저장되었습니다.`);
+      alert("수정된 코스가 저장되었습니다.");
+    };
+
+    // 코스 이름 변경
+    const renameModalOverlay = document.getElementById("renameModalOverlay");
+    const renameCourseInput = document.getElementById("renameCourseInput");
+    window._openRenameCourse = (key) => {
+      pendingRenameKey = key;
+      const c = (window._courseCache || {})[key];
+      renameCourseInput.value = c?.name || "";
+      renameModalOverlay.classList.add("open");
+    };
+    document.getElementById("cancelRenameBtn").onclick = () => {
+      pendingRenameKey = null;
+      renameModalOverlay.classList.remove("open");
+    };
+    document.getElementById("confirmRenameBtn").onclick = async () => {
+      const nextName = renameCourseInput.value.trim();
+      if (!pendingRenameKey || !nextName) return;
+      await update(ref(db, `courses/${pendingRenameKey}`), { name: nextName, updatedAt: Date.now() });
+      if (loadedCourseId === pendingRenameKey) {
+        loadedCourseName = nextName;
+        updateLoadedCourseBanner();
+      }
+      pendingRenameKey = null;
+      renameModalOverlay.classList.remove("open");
+      speak("코스 이름이 변경되었습니다.");
+    };
+
+    // 코스 삭제 (비밀번호 0527)
+    const deletePwModalOverlay = document.getElementById("deletePwModalOverlay");
+    const deletePwInput = document.getElementById("deletePwInput");
+    window._openDeleteCourse = (key) => {
+      pendingDeleteKey = key;
+      const c = (window._courseCache || {})[key];
+      document.getElementById("deleteTargetLabel").textContent = `"${c?.name || "코스"}" 삭제 비밀번호를 입력하세요.`;
+      deletePwInput.value = "";
+      deletePwModalOverlay.classList.add("open");
+    };
+    document.getElementById("cancelDeletePwBtn").onclick = () => {
+      pendingDeleteKey = null;
+      deletePwModalOverlay.classList.remove("open");
+    };
+    document.getElementById("confirmDeletePwBtn").onclick = async () => {
+      if (deletePwInput.value !== DELETE_PW) {
+        alert("비밀번호가 올바르지 않습니다.");
+        return;
+      }
+      if (!pendingDeleteKey) return;
+      await remove(ref(db, `courses/${pendingDeleteKey}`));
+      if (loadedCourseId === pendingDeleteKey) clearDisplayedCourse();
+      pendingDeleteKey = null;
+      deletePwModalOverlay.classList.remove("open");
+      speak("코스가 삭제되었습니다.");
+    };
+
+    // 좌측 하단 새로고침 버튼 & 예/아니오 모달
+    const refreshModalOverlay = document.getElementById("refreshModalOverlay");
+    document.getElementById("refreshBtn").onclick = () => refreshModalOverlay.classList.add("open");
+    document.getElementById("confirmRefreshNo").onclick = () => refreshModalOverlay.classList.remove("open");
+    document.getElementById("confirmRefreshYes").onclick = () => {
+      clearDisplayedCourse();
+      refreshModalOverlay.classList.remove("open");
+      location.reload();
     };
 
     document.getElementById("drawerBtn").onclick = () => document.getElementById("drawer").classList.add("open");
@@ -845,31 +1140,24 @@
     document.getElementById("saveCourseBtn").onclick = async () => {
       const name = document.getElementById("courseNameInput").value.trim() || `코스 ${new Date().toLocaleTimeString()}`;
       if (!pins.length) return alert("먼저 지도에 핀을 찍어주세요.");
-      await push(coursesRef, { name, pins, createdAt: Date.now() });
+      const created = await push(coursesRef, { name, pins, createdAt: Date.now() });
+      loadedCourseId = created.key;
+      loadedCourseName = name;
+      updateLoadedCourseBanner();
       document.getElementById("courseNameInput").value = "";
+      speak(`${name} 코스가 저장되었습니다.`);
       alert("Firebase DB에 저장되었습니다.");
     };
 
     document.getElementById("clearPinsBtn").onclick = () => {
-      if (!confirm("현재 찍은 핀을 모두 지울까요?")) return;
-      pins = [];
-      activePinIdx = 0;
-      announced.clear();
-      renderPins();
-      clearRouteLayer();
+      if (!confirm("현재 화면의 핀을 모두 지울까요?")) return;
+      clearDisplayedCourse();
     };
 
     document.getElementById("routeModeBtn").onclick = (e) => {
       routeMode = routeMode === "direct" ? "road" : "direct";
       e.target.textContent = routeMode === "direct" ? "📏 핀 순서 직결" : "🛣 도로 따라";
       drawRoute();
-    };
-
-    document.getElementById("ttsBtn").onclick = (e) => {
-      ttsEnabled = !ttsEnabled;
-      e.target.textContent = ttsEnabled ? "🔊 음성 켜짐" : "🔇 음성 꺼짐";
-      e.target.classList.toggle("active", ttsEnabled);
-      if (ttsEnabled) speak("음성 안내가 켜졌습니다.");
     };
 
     document.getElementById("wakeBtn").onclick = async (e) => {
@@ -896,7 +1184,10 @@
 
     document.getElementById("simToggleBtn").onclick = () => {
       if (routeCoords.length < 2) return alert("핀을 2개 이상 찍어 경로를 만들어주세요.");
-      simBar.classList.toggle("show");
+      const willShow = !simBar.classList.contains("show");
+      stopSimulation();
+      if (!willShow) return;
+      simBar.classList.add("show");
       simMeters = 0;
       activePinIdx = 0;
       simSlider.value = 0;
@@ -908,17 +1199,14 @@
     simSpeedSelect.onchange = (e) => applySimSpeed(e.target.value);
     simSpeedBtn.onclick = () => {
       const idx = SPEED_STEPS.indexOf(simSpeed);
-      const next = SPEED_STEPS[(idx + 1) % SPEED_STEPS.length];
-      applySimSpeed(next);
+      applySimSpeed(SPEED_STEPS[(idx + 1) % SPEED_STEPS.length]);
     };
 
     simSlider.oninput = (e) => {
       if (totalRouteMeters <= 0) return;
-      const ratio = Number(e.target.value) / 1000;
-      simMeters = totalRouteMeters * ratio;
+      simMeters = totalRouteMeters * (Number(e.target.value) / 1000);
       const s = sampleRouteAtMeters(simMeters);
-      if (!s) return;
-      updatePositionUI(s.pt[0], s.pt[1], BASE_SIM_MPS * simSpeed * 3.6, s.heading);
+      if (s) updatePositionUI(s.pt[0], s.pt[1], BASE_SIM_MPS * simSpeed * 3.6, s.heading);
     };
 
     document.getElementById("simPlayBtn").onclick = (e) => {
