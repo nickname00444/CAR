@@ -3,12 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>나만의 도로주행 내비게이션</title>
+  <title>나만의 도로주행 내비게이션 PRO</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body, html { width: 100%; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #111; }
-    #map { width: 100%; height: 100%; z-index: 1; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0b1120; touch-action: none; }
+
+    /* 지도 회전용 래퍼 (화면 대각선 이상 크기로 확보해 회전 시 모서리 빈공간 방지) */
+    #mapViewport {
+      position: fixed; inset: 0; overflow: hidden; background: #0b1120;
+    }
+    #mapRotator {
+      position: absolute;
+      width: 150vmax;
+      height: 150vmax;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) rotate(0deg);
+      transform-origin: center center;
+      transition: transform 0.15s linear;
+      will-change: transform;
+    }
+    #map { width: 100%; height: 100%; }
+
+    /* 내비 모드 시 마커·글자가 거꾸로 보이지 않도록 역회전 */
+    .upright {
+      transform: rotate(var(--inv-bearing, 0deg));
+      transition: transform 0.15s linear;
+    }
 
     /* 상단 상태바 */
     .top-bar {
@@ -18,27 +40,58 @@
     }
     .status-pill {
       pointer-events: auto; background: rgba(15, 23, 42, 0.9); color: #fff;
-      padding: 8px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
-      display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+      display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.35);
       backdrop-filter: blur(6px);
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
     .dot.ok { background: #22c55e; }
     .dot.err { background: #ef4444; }
-    .speed-pill { font-variant-numeric: tabular-nums; background: rgba(37, 99, 235, 0.92); }
+    .compass-btn {
+      pointer-events: auto; width: 38px; height: 38px; border-radius: 50%; border: none;
+      background: rgba(15, 23, 42, 0.9); color: #fff; font-size: 16px; font-weight: 800;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.35); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* 내비게이션 상단 다음 안내 배너 */
+    .nav-banner {
+      position: fixed; top: 56px; left: 12px; right: 12px; z-index: 1000;
+      background: rgba(15, 23, 42, 0.94); color: #fff; border: 1px solid rgba(59,130,246,0.5);
+      border-radius: 16px; padding: 12px 16px; display: none; align-items: center; gap: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .nav-banner.show { display: flex; }
+    .nav-icon {
+      min-width: 48px; height: 48px; border-radius: 12px; background: #2563eb;
+      display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900;
+    }
+    .nav-dist { font-size: 24px; font-weight: 900; color: #60a5fa; line-height: 1.1; }
+    .nav-text { font-size: 14px; font-weight: 700; color: #f1f5f9; }
+
+    /* 내비게이션 모드 좌측 하단 대형 속도계 */
+    .speedometer {
+      position: fixed; left: 14px; bottom: 86px; z-index: 1000;
+      width: 104px; height: 104px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.94); border: 4px solid #3b82f6;
+      color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.55); pointer-events: none;
+    }
+    .speedometer.show { display: flex; }
+    .speed-val { font-size: 38px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+    .speed-unit { font-size: 11px; font-weight: 700; color: #93c5fd; margin-top: 2px; }
 
     /* 하단 컨트롤 바 */
     .bottom-bar {
-      position: fixed; bottom: 14px; left: 10px; right: 10px; z-index: 1000;
+      position: fixed; bottom: 12px; left: 10px; right: 10px; z-index: 1000;
       display: flex; flex-direction: column; gap: 8px; pointer-events: none;
     }
     .btn-row {
       display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; pointer-events: auto;
     }
     .btn {
-      border: none; border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700;
+      border: none; border-radius: 12px; padding: 9px 11px; font-size: 12px; font-weight: 700;
       color: #fff; background: rgba(30, 41, 59, 0.92); cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.28); backdrop-filter: blur(6px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3); backdrop-filter: blur(6px);
       display: flex; align-items: center; gap: 4px;
     }
     .btn.active { background: #2563eb; }
@@ -46,21 +99,20 @@
     .btn.red { background: #dc2626; }
     .btn.amber { background: #d97706; }
 
-    /* 시뮬레이션 슬라이더 */
+    /* 시뮬레이션 바 */
     .sim-bar {
       pointer-events: auto; background: rgba(15, 23, 42, 0.92); color: #fff;
-      padding: 8px 12px; border-radius: 14px; display: none; align-items: center; gap: 8px;
-      font-size: 12px;
+      padding: 8px 12px; border-radius: 14px; display: none; align-items: center; gap: 8px; font-size: 12px;
     }
     .sim-bar.show { display: flex; }
     .sim-bar input[type="range"] { flex: 1; accent-color: #3b82f6; }
 
     /* 서랍 (목록/저장) */
     .drawer {
-      position: fixed; bottom: 0; left: 0; right: 0; max-height: 70vh; z-index: 2000;
+      position: fixed; bottom: 0; left: 0; right: 0; max-height: 74vh; z-index: 2000;
       background: #0f172a; color: #f8fafc; border-radius: 20px 20px 0 0;
       transform: translateY(105%); transition: transform 0.25s ease;
-      display: flex; flex-direction: column; box-shadow: 0 -8px 30px rgba(0,0,0,0.45);
+      display: flex; flex-direction: column; box-shadow: 0 -8px 30px rgba(0,0,0,0.5);
     }
     .drawer.open { transform: translateY(0); }
     .drawer-header {
@@ -82,35 +134,66 @@
       min-width: 24px; height: 24px; border-radius: 50%; background: #2563eb; color: #fff;
       display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px;
     }
+    .action-tag {
+      font-size: 11px; padding: 2px 6px; border-radius: 6px; background: #334155; color: #93c5fd; font-weight: 700;
+    }
     .mini-btn {
       border: none; background: #334155; color: #fff; border-radius: 6px;
-      padding: 4px 8px; font-size: 11px; cursor: pointer;
+      padding: 5px 8px; font-size: 11px; cursor: pointer;
     }
     .mini-btn.del { background: #dc2626; }
 
     /* 지도 커스텀 핀 */
     .num-marker {
-      width: 28px; height: 28px; border-radius: 50%; background: #2563eb; color: #fff;
-      border: 2px solid #fff; font-weight: 800; font-size: 13px;
+      width: 30px; height: 30px; border-radius: 50%; background: #2563eb; color: #fff;
+      border: 2px solid #fff; font-weight: 800; font-size: 12px;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
     }
     .num-marker.start { background: #16a34a; }
     .num-marker.end { background: #dc2626; }
+    .num-marker.uturn { background: #9333ea; }
+    .num-marker.turn { background: #ea580c; }
+    .car-arrow {
+      width: 30px; height: 30px; border-radius: 50%; background: #2563eb; border: 3px solid #fff;
+      display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px;
+      box-shadow: 0 0 12px rgba(37,99,235,0.9);
+    }
   </style>
 </head>
 <body>
 
-  <div id="map"></div>
+  <div id="mapViewport">
+    <div id="mapRotator">
+      <div id="map"></div>
+    </div>
+  </div>
 
+  <!-- 상단 상태바 -->
   <div class="top-bar">
     <div class="status-pill">
       <span id="dbDot" class="dot"></span>
       <span id="dbText">DB 연결 중...</span>
     </div>
-    <div class="status-pill speed-pill" id="speedBox">0 km/h · 핀 0개</div>
+    <button class="compass-btn" id="compassBtn" title="정북 정렬">N</button>
   </div>
 
+  <!-- 내비게이션 다음 안내 배너 -->
+  <div class="nav-banner" id="navBanner">
+    <div class="nav-icon" id="navIcon">↑</div>
+    <div>
+      <div class="nav-dist" id="navDist">--m</div>
+      <div class="nav-text" id="navText">경로를 따라 이동하세요</div>
+    </div>
+  </div>
+
+  <!-- 내비 모드 좌측 하단 대형 속도계 -->
+  <div class="speedometer" id="speedometer">
+    <div class="speed-val" id="speedVal">0</div>
+    <div class="speed-unit">km/h</div>
+  </div>
+
+  <!-- 하단 컨트롤 바 -->
   <div class="bottom-bar">
     <div class="sim-bar" id="simBar">
       <button class="mini-btn" id="simPlayBtn">▶</button>
@@ -119,18 +202,20 @@
       <button class="mini-btn del" id="simCloseBtn">✕</button>
     </div>
     <div class="btn-row">
+      <button class="btn" id="navModeBtn">🧭 내비 모드</button>
       <button class="btn" id="gpsBtn">📍 내 위치</button>
-      <button class="btn active" id="routeModeBtn">🛣 도로 따라</button>
-      <button class="btn" id="ttsBtn">🔇 음성 꺼짐</button>
-      <button class="btn" id="wakeBtn">☀️ 화면 유지</button>
+      <button class="btn active" id="routeModeBtn">🛣 자동+핀연결</button>
+      <button class="btn" id="ttsBtn">🔊 음성 켜짐</button>
+      <button class="btn" id="wakeBtn">☀️ 화면유지</button>
       <button class="btn amber" id="simToggleBtn">🚗 시뮬</button>
       <button class="btn green" id="drawerBtn">📂 목록·저장</button>
     </div>
   </div>
 
+  <!-- 서랍 -->
   <div class="drawer" id="drawer">
     <div class="drawer-header">
-      <strong>핀 순서 관리 &amp; DB 코스 저장</strong>
+      <strong>핀 순서·행동(유턴/회전) 관리 &amp; DB 저장</strong>
       <button class="mini-btn" id="closeDrawerBtn">닫기 ✕</button>
     </div>
     <div class="drawer-body">
@@ -143,7 +228,7 @@
       <div class="section-title">저장된 코스 (Firebase 실시간 동기화)</div>
       <div id="savedCoursesList" style="display:flex;flex-direction:column;gap:6px;"></div>
 
-      <div class="section-title">현재 찍은 핀 순서 (지도 터치로 추가, 끌어서 이동)</div>
+      <div class="section-title">현재 핀 순서 (지도 터치로 추가 · 끌어서 이동)</div>
       <div id="pinsList" style="display:flex;flex-direction:column;gap:6px;"></div>
     </div>
   </div>
@@ -153,7 +238,6 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // Firebase 설정
     const firebaseConfig = {
       apiKey: "AIzaSyCkXBarzMmjEHyIzSFUObG1OMnZrEJh_nk",
       authDomain: "car-sim-4e458.firebaseapp.com",
@@ -168,62 +252,136 @@
     const db = getDatabase(app);
     const coursesRef = ref(db, "courses");
 
-    // 상태 변수
-    let pins = []; // { lat, lng, memo }
+    // 행동 옵션
+    const ACTIONS = {
+      straight: { label: "직진", icon: "↑" },
+      left: { label: "좌회전", icon: "↰" },
+      right: { label: "우회전", icon: "↱" },
+      uturn: { label: "유턴", icon: "↺" },
+      start: { label: "출발", icon: "S" },
+      end: { label: "도착", icon: "E" }
+    };
+
+    // 상태
+    let pins = []; // { lat, lng, action, memo }
     let markers = [];
     let routeLine = null;
     let routeCoords = [];
-    let useRoadRoute = true;
-    let ttsEnabled = false;
+    let routeMode = "hybrid"; // "hybrid"(유턴은 직선 연결, 일반은 도로) | "direct"(가장 가까운 핀 직선)
+    let navMode = false;
+    let ttsEnabled = true;
     let wakeLock = null;
     let gpsWatchId = null;
     let userMarker = null;
+    let lastPos = null;
+    let mapRotation = 0; // degrees
     let simTimer = null;
     let simSpeed = 1;
     let simIndex = 0;
+    let announced = new Set(); // "pinIdx_stage"
 
-    // 지도 초기화 (용인운전면허시험장 인근)
-    const map = L.map("map").setView([37.2747, 127.1103], 15);
+    // 지도 초기화
+    const map = L.map("map", { zoomControl: false }).setView([37.2747, 127.1103], 16);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap"
+      attribution: "&copy; OpenStreetMap",
+      maxZoom: 19
     }).addTo(map);
 
+    const mapRotator = document.getElementById("mapRotator");
+    const compassBtn = document.getElementById("compassBtn");
     const dbDot = document.getElementById("dbDot");
     const dbText = document.getElementById("dbText");
-    const speedBox = document.getElementById("speedBox");
+    const speedVal = document.getElementById("speedVal");
+    const speedometer = document.getElementById("speedometer");
+    const navBanner = document.getElementById("navBanner");
+    const navIcon = document.getElementById("navIcon");
+    const navDist = document.getElementById("navDist");
+    const navText = document.getElementById("navText");
 
-    // Firebase 실시간 코스 불러오기
-    onValue(coursesRef, (snapshot) => {
-      dbDot.className = "dot ok";
-      dbText.textContent = "DB 연결됨";
-      const data = snapshot.val() || {};
-      localStorage.setItem("backup_courses", JSON.stringify(data));
-      renderSavedCourses(data);
-    }, (err) => {
-      dbDot.className = "dot err";
-      dbText.textContent = "오프라인 (로컬)";
-      const backup = JSON.parse(localStorage.getItem("backup_courses") || "{}");
-      renderSavedCourses(backup);
-    });
+    function setRotation(deg) {
+      mapRotation = ((deg % 360) + 360) % 360;
+      mapRotator.style.transform = `translate(-50%, -50%) rotate(${-mapRotation}deg)`;
+      document.documentElement.style.setProperty("--inv-bearing", `${mapRotation}deg`);
+      compassBtn.style.transform = `rotate(${-mapRotation}deg)`;
+    }
+
+    compassBtn.onclick = () => setRotation(0);
+
+    // 두 손가락 터치 회전 제스처 (일반 모드)
+    let touchStartAngle = null;
+    let startRotation = 0;
+    const viewport = document.getElementById("mapViewport");
+
+    function getTouchAngle(t1, t2) {
+      return Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * 180 / Math.PI;
+    }
+
+    viewport.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2 && !navMode) {
+        touchStartAngle = getTouchAngle(e.touches[0], e.touches[1]);
+        startRotation = mapRotation;
+      }
+    }, { passive: true });
+
+    viewport.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2 && touchStartAngle !== null && !navMode) {
+        const curAngle = getTouchAngle(e.touches[0], e.touches[1]);
+        const delta = curAngle - touchStartAngle;
+        setRotation(startRotation - delta);
+      }
+    }, { passive: true });
+
+    viewport.addEventListener("touchend", (e) => {
+      if (e.touches.length < 2) touchStartAngle = null;
+    }, { passive: true });
+
+    // 거리/방위각 계산
+    function haversine(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (d) => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function calcBearing(lat1, lon1, lat2, lon2) {
+      const toRad = (d) => d * Math.PI / 180;
+      const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));
+      const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+                Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));
+      return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    }
 
     function speak(text) {
       if (!ttsEnabled || !("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "ko-KR";
+      u.rate = 1.05;
       window.speechSynthesis.speak(u);
     }
 
-    function updateStatus(kmh = 0) {
-      speedBox.textContent = `${Math.round(kmh)} km/h · 핀 ${pins.length}개`;
-    }
+    // Firebase 실시간 동기화
+    onValue(coursesRef, (snapshot) => {
+      dbDot.className = "dot ok";
+      dbText.textContent = "DB 연결됨";
+      const data = snapshot.val() || {};
+      localStorage.setItem("backup_courses", JSON.stringify(data));
+      renderSavedCourses(data);
+    }, () => {
+      dbDot.className = "dot err";
+      dbText.textContent = "오프라인 (로컬)";
+      renderSavedCourses(JSON.parse(localStorage.getItem("backup_courses") || "{}"));
+    });
 
     // 지도 클릭으로 핀 추가
     map.on("click", (e) => {
-      pins.push({ lat: e.latlng.lat, lng: e.latlng.lng, memo: "" });
+      const action = pins.length === 0 ? "start" : "straight";
+      pins.push({ lat: e.latlng.lat, lng: e.latlng.lng, action, memo: "" });
+      announced.clear();
       renderPins();
       drawRoute();
-      updateStatus();
     });
 
     function renderPins() {
@@ -231,15 +389,18 @@
       markers = [];
 
       pins.forEach((pin, idx) => {
+        const act = pin.action || "straight";
         let cls = "num-marker";
-        if (idx === 0) cls += " start";
-        else if (idx === pins.length - 1 && pins.length > 1) cls += " end";
+        if (idx === 0 || act === "start") cls += " start";
+        else if (act === "end") cls += " end";
+        else if (act === "uturn") cls += " uturn";
+        else if (act === "left" || act === "right") cls += " turn";
 
         const icon = L.divIcon({
           className: "",
-          html: `<div class="${cls}">${idx + 1}</div>`,
-          iconSize: [28, 28],
-          iconAnchor: [14, 14]
+          html: `<div class="${cls} upright">${idx + 1}</div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15]
         });
 
         const marker = L.marker([pin.lat, pin.lng], { icon, draggable: true }).addTo(map);
@@ -250,36 +411,53 @@
           drawRoute();
         });
 
-        const popupHtml = `
-          <div style="min-width:160px;font-size:12px;">
-            <b>${idx + 1}번 핀</b><br/>
-            <input id="memo-${idx}" value="${pin.memo || ""}" placeholder="메모 (예: 유턴, 우회전)" style="width:100%;margin:6px 0;padding:4px;" />
+        const optionsHtml = Object.entries(ACTIONS).map(([k, v]) =>
+          `<option value="${k}" ${act === k ? "selected" : ""}>${v.icon} ${v.label}</option>`
+        ).join("");
+
+        marker.bindPopup(`
+          <div style="min-width:175px;font-size:12px;">
+            <b>${idx + 1}번 핀</b>
+            <select id="act-${idx}" style="width:100%;margin:6px 0;padding:4px;">${optionsHtml}</select>
+            <input id="memo-${idx}" value="${pin.memo || ""}" placeholder="메모 (예: 2차선 진입)" style="width:100%;margin-bottom:6px;padding:4px;" />
             <div style="display:flex;gap:4px;">
-              <button onclick="window._saveMemo(${idx})" style="flex:1;padding:4px;background:#2563eb;color:#fff;border:none;border-radius:4px;">저장</button>
-              <button onclick="window._delPin(${idx})" style="padding:4px 8px;background:#dc2626;color:#fff;border:none;border-radius:4px;">삭제</button>
+              <button onclick="window._savePinEdit(${idx})" style="flex:1;padding:5px;background:#2563eb;color:#fff;border:none;border-radius:4px;">저장</button>
+              <button onclick="window._delPin(${idx})" style="padding:5px 8px;background:#dc2626;color:#fff;border:none;border-radius:4px;">삭제</button>
             </div>
           </div>
-        `;
-        marker.bindPopup(popupHtml);
+        `);
         markers.push(marker);
       });
 
       renderPinsList();
     }
 
-    window._saveMemo = (idx) => {
-      const el = document.getElementById(`memo-${idx}`);
-      if (el) pins[idx].memo = el.value.trim();
+    window._savePinEdit = (idx) => {
+      const aEl = document.getElementById(`act-${idx}`);
+      const mEl = document.getElementById(`memo-${idx}`);
+      if (aEl) pins[idx].action = aEl.value;
+      if (mEl) pins[idx].memo = mEl.value.trim();
       map.closePopup();
-      renderPinsList();
+      announced.clear();
+      renderPins();
+      drawRoute();
     };
 
     window._delPin = (idx) => {
       pins.splice(idx, 1);
       map.closePopup();
+      announced.clear();
       renderPins();
       drawRoute();
-      updateStatus();
+    };
+
+    window._movePin = (idx, dir) => {
+      const target = idx + dir;
+      if (target < 0 || target >= pins.length) return;
+      [pins[idx], pins[target]] = [pins[target], pins[idx]];
+      announced.clear();
+      renderPins();
+      drawRoute();
     };
 
     function renderPinsList() {
@@ -288,52 +466,151 @@
         box.innerHTML = `<div style="color:#94a3b8;font-size:12px;">지도를 터치해 1번부터 핀을 찍어주세요.</div>`;
         return;
       }
-      box.innerHTML = pins.map((p, i) => `
+      box.innerHTML = pins.map((p, i) => {
+        const info = ACTIONS[p.action || "straight"] || ACTIONS.straight;
+        return `
         <div class="pin-item">
           <div style="display:flex;align-items:center;gap:8px;overflow:hidden;">
             <span class="pin-badge">${i + 1}</span>
-            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.memo || `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`}</span>
+            <span class="action-tag">${info.icon} ${info.label}</span>
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.memo || ""}</span>
           </div>
           <div style="display:flex;gap:4px;">
             <button class="mini-btn" onclick="window._movePin(${i}, -1)">↑</button>
             <button class="mini-btn" onclick="window._movePin(${i}, 1)">↓</button>
             <button class="mini-btn del" onclick="window._delPin(${i})">✕</button>
           </div>
-        </div>
-      `).join("");
+        </div>`;
+      }).join("");
     }
 
-    window._movePin = (idx, dir) => {
-      const target = idx + dir;
-      if (target < 0 || target >= pins.length) return;
-      [pins[idx], pins[target]] = [pins[target], pins[idx]];
-      renderPins();
-      drawRoute();
-    };
-
+    // 구간별 경로 생성: 유턴 구간이거나 direct 모드일 땐 가장 가까운 핀 직선 연결로 우회 방지
     async function drawRoute() {
       if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
       routeCoords = [];
       if (pins.length < 2) return;
 
-      if (useRoadRoute) {
-        try {
-          const coordStr = pins.map((p) => `${p.lng},${p.lat}`).join(";");
-          const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`);
-          const data = await res.json();
-          if (data.routes && data.routes[0]) {
-            routeCoords = data.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]);
-          }
-        } catch (e) {
-          routeCoords = pins.map((p) => [p.lat, p.lng]);
-        }
-      } else {
-        routeCoords = pins.map((p) => [p.lat, p.lng]);
-      }
+      const combined = [];
+      for (let i = 0; i < pins.length - 1; i++) {
+        const a = pins[i];
+        const b = pins[i + 1];
+        const forceDirect = routeMode === "direct" || a.action === "uturn" || b.action === "uturn";
 
-      routeLine = L.polyline(routeCoords, { color: "#2563eb", weight: 5, opacity: 0.85 }).addTo(map);
+        if (forceDirect) {
+          combined.push([a.lat, a.lng], [b.lat, b.lng]);
+        } else {
+          try {
+            const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`);
+            const data = await res.json();
+            if (data.routes && data.routes[0]) {
+              const pts = data.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+              combined.push(...pts);
+            } else {
+              combined.push([a.lat, a.lng], [b.lat, b.lng]);
+            }
+          } catch {
+            combined.push([a.lat, a.lng], [b.lat, b.lng]);
+          }
+        }
+      }
+      routeCoords = combined;
+      routeLine = L.polyline(routeCoords, { color: "#2563eb", weight: 6, opacity: 0.9 }).addTo(map);
     }
 
+    // 실시간 위치 & 다음 핀 안내 업데이트
+    function updatePositionUI(lat, lng, kmh, headingDeg) {
+      speedVal.textContent = Math.round(kmh || 0);
+
+      if (!userMarker) {
+        const carIcon = L.divIcon({
+          className: "",
+          html: `<div class="car-arrow upright">▲</div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15]
+        });
+        userMarker = L.marker([lat, lng], { icon: carIcon, zIndexOffset: 999 }).addTo(map);
+      } else {
+        userMarker.setLatLng([lat, lng]);
+      }
+
+      if (navMode) {
+        map.setView([lat, lng], Math.max(map.getZoom(), 17), { animate: false });
+        if (typeof headingDeg === "number" && !isNaN(headingDeg)) {
+          setRotation(headingDeg);
+        }
+      }
+
+      // 다음 행동 핀 찾기 (가장 가까운 앞쪽 핀 기준)
+      if (pins.length >= 2) {
+        let nearestIdx = 0;
+        let minD = Infinity;
+        pins.forEach((p, idx) => {
+          const d = haversine(lat, lng, p.lat, p.lng);
+          if (d < minD) { minD = d; nearestIdx = idx; }
+        });
+        const targetIdx = Math.min(nearestIdx + (minD < 25 ? 1 : 0), pins.length - 1);
+        const targetPin = pins[targetIdx];
+        const dist = Math.round(haversine(lat, lng, targetPin.lat, targetPin.lng));
+        const actInfo = ACTIONS[targetPin.action || "straight"] || ACTIONS.straight;
+
+        navIcon.textContent = actInfo.icon;
+        navDist.textContent = dist >= 1000 ? `${(dist / 1000).toFixed(1)}km` : `${dist}m`;
+        navText.textContent = `${targetIdx + 1}번 핀 ${actInfo.label}${targetPin.memo ? ` · ${targetPin.memo}` : ""}`;
+
+        // 실시간 TTS 안내 (100m 전, 30m 전)
+        if (targetPin.action && targetPin.action !== "straight") {
+          const key100 = `${targetIdx}_100`;
+          const key30 = `${targetIdx}_30`;
+          if (dist <= 115 && dist > 60 && !announced.has(key100)) {
+            announced.add(key100);
+            speak(`100미터 앞 ${actInfo.label}입니다.${targetPin.memo ? " " + targetPin.memo : ""}`);
+          } else if (dist <= 35 && dist > 5 && !announced.has(key30)) {
+            announced.add(key30);
+            speak(`잠시 후 ${actInfo.label}입니다.`);
+          }
+        }
+      }
+    }
+
+    // 내비게이션 모드 전환
+    document.getElementById("navModeBtn").onclick = (e) => {
+      navMode = !navMode;
+      e.target.classList.toggle("active", navMode);
+      e.target.textContent = navMode ? "🧭 내비 종료" : "🧭 내비 모드";
+      speedometer.classList.toggle("show", navMode);
+      navBanner.classList.toggle("show", navMode);
+      if (navMode) {
+        speak("내비게이션 모드를 시작합니다.");
+        if (lastPos) updatePositionUI(lastPos.lat, lastPos.lng, lastPos.kmh, lastPos.heading);
+      } else {
+        setRotation(0);
+      }
+    };
+
+    // GPS 추적
+    document.getElementById("gpsBtn").onclick = (e) => {
+      if (gpsWatchId !== null) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+        e.target.classList.remove("active");
+        return;
+      }
+      if (!navigator.geolocation) return alert("GPS를 지원하지 않는 기기입니다.");
+      e.target.classList.add("active");
+      gpsWatchId = navigator.geolocation.watchPosition((pos) => {
+        const { latitude, longitude, speed, heading } = pos.coords;
+        const kmh = (speed || 0) * 3.6;
+        let finalHeading = heading;
+        if ((finalHeading === null || isNaN(finalHeading)) && lastPos) {
+          const moved = haversine(lastPos.lat, lastPos.lng, latitude, longitude);
+          if (moved > 3) finalHeading = calcBearing(lastPos.lat, lastPos.lng, latitude, longitude);
+        }
+        lastPos = { lat: latitude, lng: longitude, kmh, heading: finalHeading };
+        updatePositionUI(latitude, longitude, kmh, finalHeading);
+      }, () => alert("위치 권한을 허용해 주세요."), { enableHighAccuracy: true, maximumAge: 500 });
+    };
+
+    // 저장된 코스 렌더링
     function renderSavedCourses(data) {
       const box = document.getElementById("savedCoursesList");
       const entries = Object.entries(data);
@@ -360,11 +637,11 @@
       const c = (window._courseCache || {})[key];
       if (!c || !c.pins) return;
       pins = c.pins.map((p) => ({ ...p }));
+      announced.clear();
       renderPins();
       drawRoute().then(() => {
         if (routeLine) map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
       });
-      updateStatus();
       document.getElementById("drawer").classList.remove("open");
       speak(`${c.name} 코스를 불러왔습니다.`);
     };
@@ -374,7 +651,7 @@
       await remove(ref(db, `courses/${key}`));
     };
 
-    // 버튼 이벤트
+    // 기타 버튼 이벤트
     document.getElementById("drawerBtn").onclick = () => document.getElementById("drawer").classList.add("open");
     document.getElementById("closeDrawerBtn").onclick = () => document.getElementById("drawer").classList.remove("open");
 
@@ -389,15 +666,14 @@
     document.getElementById("clearPinsBtn").onclick = () => {
       if (!confirm("현재 찍은 핀을 모두 지울까요?")) return;
       pins = [];
+      announced.clear();
       renderPins();
       drawRoute();
-      updateStatus();
     };
 
     document.getElementById("routeModeBtn").onclick = (e) => {
-      useRoadRoute = !useRoadRoute;
-      e.target.textContent = useRoadRoute ? "🛣 도로 따라" : "📏 직선 연결";
-      e.target.classList.toggle("active", useRoadRoute);
+      routeMode = routeMode === "hybrid" ? "direct" : "hybrid";
+      e.target.textContent = routeMode === "hybrid" ? "🛣 자동+핀연결" : "📏 직선·핀연결";
       drawRoute();
     };
 
@@ -405,7 +681,7 @@
       ttsEnabled = !ttsEnabled;
       e.target.textContent = ttsEnabled ? "🔊 음성 켜짐" : "🔇 음성 꺼짐";
       e.target.classList.toggle("active", ttsEnabled);
-      if (ttsEnabled) speak("음성 안내를 시작합니다.");
+      if (ttsEnabled) speak("음성 안내가 켜졌습니다.");
     };
 
     document.getElementById("wakeBtn").onclick = async (e) => {
@@ -419,30 +695,7 @@
       }
     };
 
-    document.getElementById("gpsBtn").onclick = (e) => {
-      if (gpsWatchId !== null) {
-        navigator.geolocation.clearWatch(gpsWatchId);
-        gpsWatchId = null;
-        e.target.classList.remove("active");
-        return;
-      }
-      if (!navigator.geolocation) return alert("GPS를 지원하지 않는 기기입니다.");
-      e.target.classList.add("active");
-      gpsWatchId = navigator.geolocation.watchPosition((pos) => {
-        const { latitude, longitude, speed } = pos.coords;
-        if (!userMarker) {
-          userMarker = L.circleMarker([latitude, longitude], {
-            radius: 9, color: "#fff", weight: 3, fillColor: "#3b82f6", fillOpacity: 1
-          }).addTo(map);
-        } else {
-          userMarker.setLatLng([latitude, longitude]);
-        }
-        map.panTo([latitude, longitude]);
-        updateStatus((speed || 0) * 3.6);
-      }, () => alert("위치 권한을 허용해 주세요."), { enableHighAccuracy: true });
-    };
-
-    // 시뮬레이션
+    // 시뮬레이션 (내비 회전 + 속도 + 음성 미리보기)
     const simBar = document.getElementById("simBar");
     const simSlider = document.getElementById("simSlider");
     document.getElementById("simToggleBtn").onclick = () => {
@@ -461,11 +714,10 @@
     simSlider.oninput = (e) => {
       simIndex = Number(e.target.value);
       const pt = routeCoords[simIndex];
+      const next = routeCoords[Math.min(simIndex + 1, routeCoords.length - 1)];
       if (!pt) return;
-      if (!userMarker) {
-        userMarker = L.circleMarker(pt, { radius: 9, color: "#fff", weight: 3, fillColor: "#f59e0b", fillOpacity: 1 }).addTo(map);
-      } else userMarker.setLatLng(pt);
-      map.panTo(pt);
+      const hd = calcBearing(pt[0], pt[1], next[0], next[1]);
+      updatePositionUI(pt[0], pt[1], 30 * simSpeed, hd);
     };
     document.getElementById("simPlayBtn").onclick = (e) => {
       if (simTimer) {
@@ -476,7 +728,7 @@
       e.target.textContent = "⏸";
       simTimer = setInterval(() => {
         simIndex += simSpeed;
-        if (simIndex >= routeCoords.length) {
+        if (simIndex >= routeCoords.length - 1) {
           clearInterval(simTimer); simTimer = null;
           e.target.textContent = "▶";
           speak("시뮬레이션이 종료되었습니다.");
@@ -484,12 +736,10 @@
         }
         simSlider.value = simIndex;
         const pt = routeCoords[simIndex];
-        if (!userMarker) {
-          userMarker = L.circleMarker(pt, { radius: 9, color: "#fff", weight: 3, fillColor: "#f59e0b", fillOpacity: 1 }).addTo(map);
-        } else userMarker.setLatLng(pt);
-        map.panTo(pt);
-        updateStatus(30 * simSpeed);
-      }, 200);
+        const next = routeCoords[Math.min(simIndex + 1, routeCoords.length - 1)];
+        const hd = calcBearing(pt[0], pt[1], next[0], next[1]);
+        updatePositionUI(pt[0], pt[1], 30 * simSpeed, hd);
+      }, 250);
     };
   </script>
 </body>
