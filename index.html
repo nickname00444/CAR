@@ -34,48 +34,50 @@
     .exam-center-dot { width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; }
     .exam-center-badge.editing .exam-center-dot { background: #facc15; }
 
-    /* 상단 바 */
+    /* 상단 바: 겹침 방지 */
     .top-bar {
       position: fixed; top: 10px; left: 10px; right: 10px; z-index: 1000;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none;
     }
-    .top-left { display: flex; align-items: center; gap: 6px; pointer-events: auto; flex-wrap: wrap; }
+    .top-left { display: flex; align-items: center; gap: 6px; pointer-events: auto; flex-wrap: wrap; min-width: 0; }
     .help-btn {
-      width: 32px; height: 32px; border-radius: 50%; border: 1px solid #475569;
+      width: 32px; height: 32px; border-radius: 50%; border: 1px solid #475569; flex-shrink: 0;
       background: rgba(15, 23, 42, 0.94); color: #fde047; font-size: 14px; font-weight: 900;
       cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.35);
     }
     .brand-reload-btn {
       border: 1px solid #334155; background: rgba(15, 23, 42, 0.92); color: #f1f5f9;
-      border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 800;
-      cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.35); backdrop-filter: blur(6px);
+      border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.35); backdrop-filter: blur(6px); white-space: nowrap;
     }
-    .brand-reload-btn:active { transform: scale(0.97); }
     .status-pill {
       background: rgba(15, 23, 42, 0.92); color: #fff;
-      padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      display: flex; align-items: center; gap: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.35); backdrop-filter: blur(6px);
+      padding: 6px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; gap: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.35); white-space: nowrap;
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
     .dot.ok { background: #22c55e; }
     .dot.err { background: #ef4444; }
 
-    .top-actions { display: flex; gap: 6px; pointer-events: auto; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .top-actions {
+      display: flex; gap: 6px; pointer-events: auto; align-items: center;
+      flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; max-width: 58vw;
+    }
     .top-edit-btn {
-      height: 36px; padding: 0 11px; border-radius: 18px; border: 1px solid #475569;
-      background: rgba(15, 23, 42, 0.94); color: #f8fafc; font-size: 12px; font-weight: 800;
-      cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+      height: 36px; padding: 0 10px; border-radius: 18px; border: 1px solid #475569;
+      background: rgba(15, 23, 42, 0.94); color: #f8fafc; font-size: 11px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.35); white-space: nowrap;
     }
     .top-edit-btn.unlocked { background: #16a34a; border-color: #4ade80; }
     .top-exam-btn {
-      height: 36px; padding: 0 11px; border-radius: 18px; border: 1px solid #38bdf8;
-      background: rgba(14, 116, 144, 0.94); color: #f0f9ff; font-size: 12px; font-weight: 800;
-      cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+      height: 36px; padding: 0 10px; border-radius: 18px; border: 1px solid #38bdf8;
+      background: rgba(14, 116, 144, 0.94); color: #f0f9ff; font-size: 11px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.35); white-space: nowrap;
     }
 
     /* 동서남북 컬러 방위표 */
     .compass-rose {
-      position: relative; width: 52px; height: 52px; border-radius: 50%; border: 1px solid #475569;
+      position: relative; width: 48px; height: 48px; border-radius: 50%; border: 1px solid #475569; flex-shrink: 0;
       background: rgba(15, 23, 42, 0.94); box-shadow: 0 4px 14px rgba(0,0,0,0.45);
       cursor: pointer; display: flex; align-items: center; justify-content: center;
       transition: transform 0.25s ease-out;
@@ -87,16 +89,18 @@
     .rose-w { left: 4px; color: #fb923c; }
     .rose-center { width: 8px; height: 8px; border-radius: 50%; background: #f8fafc; }
 
+    /* 모드 뱃지: 상단 바/방위표와 절대 겹치지 않도록 아래로 분리 */
     .mode-chip {
-      position: fixed; top: 58px; right: 10px; z-index: 950;
+      position: fixed; top: 96px; right: 12px; z-index: 950;
       padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
-      background: rgba(30, 41, 59, 0.92); color: #cbd5e1; border: 1px solid #475569; pointer-events: none;
+      background: rgba(30, 41, 59, 0.94); color: #cbd5e1; border: 1px solid #475569; pointer-events: none;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.35);
     }
-    .mode-chip.drive { background: rgba(37, 99, 235, 0.92); color: #fff; border-color: #93c5fd; }
-    .mode-chip.edit { background: rgba(22, 163, 74, 0.92); color: #fff; border-color: #86efac; }
+    .mode-chip.drive { background: rgba(37, 99, 235, 0.94); color: #fff; border-color: #93c5fd; }
+    .mode-chip.edit { background: rgba(22, 163, 74, 0.94); color: #fff; border-color: #86efac; }
 
     .exam-edit-bar {
-      position: fixed; top: 90px; left: 50%; transform: translateX(-50%); z-index: 1200;
+      position: fixed; top: 132px; left: 50%; transform: translateX(-50%); z-index: 1200;
       background: rgba(15, 23, 42, 0.96); border: 2px solid #facc15; color: #fef08a;
       padding: 8px 14px; border-radius: 14px; font-size: 12px; font-weight: 800;
       display: none; align-items: center; gap: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); white-space: nowrap;
@@ -104,7 +108,7 @@
     .exam-edit-bar.show { display: flex; }
 
     .nav-banner {
-      position: fixed; top: 90px; left: 12px; right: 12px; z-index: 1000;
+      position: fixed; top: 132px; left: 12px; right: 12px; z-index: 1000;
       background: rgba(15, 23, 42, 0.94); color: #fff; border: 1px solid rgba(59,130,246,0.55);
       border-radius: 16px; padding: 11px 15px; display: none; align-items: center; gap: 12px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.45);
@@ -166,7 +170,7 @@
       border-radius: 6px; padding: 4px 6px; font-size: 11px; font-weight: 700;
     }
 
-    /* 최초 위치 조회 + 소리 안내 강제 모달 */
+    /* 최초 위치 조회 + 소리 안내 모달 */
     .gate-overlay {
       position: fixed; inset: 0; z-index: 4000;
       background: rgba(2, 6, 23, 0.88); backdrop-filter: blur(6px);
@@ -194,7 +198,7 @@
     }
     .modal-overlay.open { display: flex; }
     .pin-modal {
-      width: 100%; max-width: 390px; max-height: 82vh; overflow-y: auto;
+      width: 100%; max-width: 410px; max-height: 82vh; overflow-y: auto;
       background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 18px; padding: 16px;
       box-shadow: 0 14px 40px rgba(0,0,0,0.6);
     }
@@ -223,7 +227,7 @@
 
     /* 하단 1/3 서랍 */
     .drawer {
-      position: fixed; bottom: 0; left: 0; right: 0; height: 33.33vh; max-height: 33.33vh; z-index: 2000;
+      position: fixed; bottom: 0; left: 0; right: 0; height: 36vh; max-height: 36vh; z-index: 2000;
       background: #0f172a; color: #f8fafc; border-radius: 18px 18px 0 0; border-top: 1px solid #334155;
       transform: translateY(105%); transition: transform 0.25s ease;
       display: flex; flex-direction: column; box-shadow: 0 -8px 30px rgba(0,0,0,0.55);
@@ -241,10 +245,6 @@
     }
     .cat-chip.active { background: #2563eb; color: #fff; border-color: #60a5fa; }
     .input-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .input-row input, .input-row select {
-      flex: 1; min-width: 120px; padding: 8px 10px; border-radius: 10px; border: 1px solid #475569;
-      background: #1e293b; color: #fff; font-size: 12px;
-    }
     .loaded-banner {
       background: rgba(37, 99, 235, 0.18); border: 1px solid #3b82f6;
       border-radius: 10px; padding: 6px 10px; font-size: 12px; color: #bfdbfe;
@@ -271,19 +271,20 @@
     .lane-tag { font-size: 11px; padding: 2px 6px; border-radius: 6px; background: #854d0e; color: #fef08a; font-weight: 700; }
     .mini-btn {
       border: none; background: #334155; color: #fff; border-radius: 6px;
-      padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+      padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .mini-btn.blue { background: #2563eb; }
     .mini-btn.green { background: #16a34a; }
     .mini-btn.amber { background: #d97706; }
     .mini-btn.del { background: #dc2626; }
 
-    .admin-locked-wrap { position: relative; border-radius: 10px; overflow: hidden; }
-    .admin-locked-content.blurred { filter: blur(6px); pointer-events: none; user-select: none; }
+    /* 관리자 블러: 버튼이 잘리지 않도록 최소 높이 및 수직 중앙 정렬 보장 */
+    .admin-locked-wrap { position: relative; border-radius: 10px; overflow: hidden; min-height: 92px; }
+    .admin-locked-content.blurred { filter: blur(6px); pointer-events: none; user-select: none; min-height: 92px; }
     .admin-blur-overlay {
-      position: absolute; inset: 0; background: rgba(2, 6, 23, 0.72);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-      z-index: 5; padding: 10px; text-align: center;
+      position: absolute; inset: 0; background: rgba(2, 6, 23, 0.82);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      z-index: 5; padding: 12px; text-align: center;
     }
     .admin-blur-overlay.hidden { display: none; }
     .admin-blur-label { font-size: 12px; font-weight: 800; color: #fde047; }
@@ -317,7 +318,7 @@
 </head>
 <body>
 
-  <!-- 최초 진입 내 위치 조회 + 소리 안내 강제 모달 -->
+  <!-- 최초 진입 내 위치 조회 + 소리 안내 모달 -->
   <div class="gate-overlay" id="locationGateOverlay">
     <div class="gate-card" id="locationGateCard">
       <h2>내 위치 조회가 필요합니다</h2>
@@ -392,7 +393,7 @@
         <option value="4">4x</option>
       </select>
       <button class="mini-btn" id="simSpeedBtn" title="배속 순환">0.5x</button>
-      <button class="mini-btn del" id="simCloseBtn">✕</button>
+      <button class="mini-btn del" id="simCloseBtn" title="시뮬레이션만 종료">✕</button>
     </div>
     <div class="btn-row" id="mainRow">
       <button class="btn" id="driveModeBtn">🚗 주행 모드</button>
@@ -402,6 +403,7 @@
       <button class="btn green" id="drawerBtn">📂 목록·저장</button>
     </div>
     <div class="btn-row" id="driveRow" style="display:none;">
+      <button class="btn amber" id="driveSimToggleBtn">▶ 시뮬</button>
       <button class="btn active" id="exitDriveModeBtn">⏹ 주행 모드 종료</button>
       <button class="btn" id="recenterBtn">📍 내 위치 중심</button>
     </div>
@@ -415,14 +417,28 @@
         <button class="mini-btn" id="closeExamManagerBtn">✕</button>
       </h3>
       <label for="newExamNameInput">시험장 이름</label>
-      <input type="text" id="newExamNameInput" placeholder="예: 강남운전면허시험장" />
+      <input type="text" id="newExamNameInput" placeholder="예: 강남 또는 강남운전면허시험장" />
       <div class="rule-hint">형식: (지명)운전면허시험장 · 새 시험장은 현재 지도 중심에 추가됩니다.</div>
       <div class="modal-actions">
         <button class="btn green" style="flex:1;justify-content:center;" id="addNewExamCenterBtn">＋ 현재 위치에 추가</button>
         <button class="btn cyan" style="flex:1;justify-content:center;" id="pickMapForSelectedExamBtn">🗺 지도에서 위치 지정</button>
       </div>
-      <label>등록된 시험장 목록</label>
+      <label>등록된 시험장 목록 (이름 변경 · 위치 · 삭제)</label>
       <div id="examCentersList"></div>
+    </div>
+  </div>
+
+  <!-- 시험장 이름 변경 모달 -->
+  <div class="modal-overlay" id="renameExamModalOverlay">
+    <div class="pin-modal">
+      <h3>시험장 이름 변경</h3>
+      <label for="renameExamInput">새 시험장 이름</label>
+      <input type="text" id="renameExamInput" placeholder="예: 강릉 또는 강릉운전면허시험장" />
+      <div class="rule-hint">형식: (지명)운전면허시험장</div>
+      <div class="modal-actions">
+        <button class="btn green" style="flex:1;justify-content:center;" id="confirmRenameExamBtn">저장</button>
+        <button class="btn" style="flex:1;justify-content:center;" id="cancelRenameExamBtn">취소</button>
+      </div>
     </div>
   </div>
 
@@ -517,7 +533,7 @@
     </div>
   </div>
 
-  <!-- 하단 1/3 서랍 -->
+  <!-- 하단 서랍 -->
   <div class="drawer" id="drawer">
     <div class="drawer-header">
       <strong>코스 관리 &amp; DB 저장</strong>
@@ -604,22 +620,10 @@
     };
 
     const HELP_CATEGORIES = [
-      {
-        title: "모드 안내",
-        text: "<strong>메인화면</strong>: 코스 확인 및 시뮬레이션<br/><strong>주행 모드</strong>: 속도계·회전 안내·자동 화면 유지<br/><strong>핀 수정 모드</strong>: 핀 추가/이동/설정 편집 및 <strong>＋ 표시 추가</strong>"
-      },
-      {
-        title: "시험장 지정",
-        text: "상단 <strong>시험장 지정</strong> 버튼으로 기존 마커를 누르지 않고도 시험장을 추가·선택·이동할 수 있습니다. 핀 수정 모드에서는 <strong>＋ 표시 추가</strong>로 새 시험장 표시를 바로 추가합니다."
-      },
-      {
-        title: "이름·사본 규칙",
-        text: "시험장은 <strong>(지명)운전면허시험장</strong>, 코스는 <strong>(시험장지명)(대문자 알파벳 1개)</strong> 형식만 허용됩니다. 사본은 이름 변경과 무관하게 원본 추적이 유지됩니다."
-      },
-      {
-        title: "보안·비밀번호",
-        text: "코스 등록 시 4자리 비밀번호를 설정하며, 수정·삭제에는 <strong>작성자 또는 관리자 비밀번호</strong>가 필요합니다. 관리자 모드·핀 수정도 비밀번호 인증 후 열립니다."
-      }
+      { title: "모드 안내", text: "<strong>메인화면</strong>: 코스 확인 및 시뮬레이션<br/><strong>주행 모드</strong>: 속도계·회전 안내·시뮬레이션 병행 가능<br/><strong>핀 수정 모드</strong>: 핀 추가/이동/편집 및 <strong>＋ 표시 추가</strong>" },
+      { title: "시험장 지정", text: "상단 <strong>시험장 지정</strong>에서 추가·이름 변경·위치 이동·삭제가 가능합니다." },
+      { title: "이름·사본 규칙", text: "시험장은 <strong>(지명)운전면허시험장</strong>, 코스는 <strong>(시험장지명)(대문자 알파벳 1개)</strong> 형식입니다." },
+      { title: "보안·비밀번호", text: "작성자 또는 관리자 비밀번호로 수정·삭제 및 핀 수정 모드가 보호됩니다." }
     ];
 
     const SPEED_STEPS = [0.25, 0.5, 1, 2, 4];
@@ -627,9 +631,11 @@
 
     function normalizeExamName(raw) {
       const cleaned = String(raw || "").trim().replace(/\s+/g, "");
+      if (!cleaned) return null;
       const m = cleaned.match(/^([가-힣A-Za-z0-9]+)운전면허시험장$/);
-      if (!m) return null;
-      return `${m[1]}운전면허시험장`;
+      if (m) return `${m[1]}운전면허시험장`;
+      if (/^[가-힣A-Za-z0-9]+$/.test(cleaned)) return `${cleaned}운전면허시험장`;
+      return null;
     }
 
     function normalizeCourseName(raw, examName) {
@@ -647,10 +653,7 @@
       if (!ts) return "날짜 없음";
       const d = new Date(ts);
       if (isNaN(d.getTime())) return "날짜 없음";
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day} 수정`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} 수정`;
     }
 
     function loadLocalExamCenters() {
@@ -672,6 +675,7 @@
     let examMarkers = new Map();
     let editingExamId = null;
     let draftExamCenter = null;
+    let renamingExamId = null;
 
     let courseCache = {};
     let selectedCategory = "ALL";
@@ -706,7 +710,6 @@
     let pwCallback = null;
     let pendingRenameKey = null;
 
-    // TTS 음성 안내
     let audioUnlocked = false;
     function unlockAudio() {
       if (audioUnlocked) return;
@@ -761,7 +764,7 @@
       return L.divIcon({
         className: "",
         html: `<div class="exam-center-badge upright ${isEditing ? "editing" : ""}" style="${borderStyle}"><span class="exam-center-dot"></span>${label || "운전면허시험장"}</div>`,
-        iconSize: [150, 28], iconAnchor: [75, 14]
+        iconSize: [160, 28], iconAnchor: [80, 14]
       });
     }
 
@@ -813,6 +816,7 @@
         examMarkers.set(item.id, marker);
       });
       renderExamCentersList();
+      renderCategoryFilterBar();
     }
 
     function renderExamCentersList() {
@@ -820,12 +824,13 @@
       if (!listEl) return;
       listEl.innerHTML = examCenters.map((item) => `
         <div class="exam-list-item">
-          <div>
+          <div style="min-width:0;">
             <strong>${item.name}</strong>${item.id === activeExamId ? ' <span class="copy-badge">선택됨</span>' : ""}
             <div class="meta-sub">${item.lat.toFixed(5)}, ${item.lng.toFixed(5)}</div>
           </div>
-          <div style="display:flex;gap:4px;">
+          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
             <button class="mini-btn blue" onclick="window._selectExamCenter('${item.id}')">이동</button>
+            <button class="mini-btn" onclick="window._openRenameExam('${item.id}')">이름</button>
             <button class="mini-btn amber" onclick="window._pickExamLocation('${item.id}')">위치</button>
             ${examCenters.length > 1 ? `<button class="mini-btn del" onclick="window._removeExamCenter('${item.id}')">삭제</button>` : ""}
           </div>
@@ -844,6 +849,14 @@
       speak(`${target.name}으로 이동했습니다.`, { interrupt: true });
     };
     window._pickExamLocation = (id) => startExamPositionPick(id);
+    window._openRenameExam = (id) => {
+      const target = examCenters.find((e) => e.id === id);
+      if (!target) return;
+      renamingExamId = id;
+      document.getElementById("renameExamInput").value = target.name;
+      document.getElementById("renameExamModalOverlay").classList.add("open");
+      speak("시험장 이름 변경 창을 열었습니다.", { interrupt: true });
+    };
     window._removeExamCenter = (id) => {
       if (examCenters.length <= 1) return;
       const target = examCenters.find((e) => e.id === id);
@@ -852,7 +865,25 @@
       if (editingExamId === id) { editingExamId = null; draftExamCenter = null; examEditBar.classList.remove("show"); }
       persistExamCenters();
       renderExamMarkers();
-      speak(`${target?.name || "시험장"} 표시를 삭제했습니다.`, { interrupt: true });
+      speak(`${target?.name || "시험장"}을 삭제했습니다.`, { interrupt: true });
+    };
+
+    document.getElementById("cancelRenameExamBtn").onclick = () => {
+      renamingExamId = null;
+      document.getElementById("renameExamModalOverlay").classList.remove("open");
+    };
+    document.getElementById("confirmRenameExamBtn").onclick = () => {
+      if (!renamingExamId) return;
+      const normalized = normalizeExamName(document.getElementById("renameExamInput").value);
+      if (!normalized) { alert("시험장 이름 형식을 확인하세요."); return; }
+      const target = examCenters.find((e) => e.id === renamingExamId);
+      if (!target) return;
+      target.name = normalized;
+      renamingExamId = null;
+      document.getElementById("renameExamModalOverlay").classList.remove("open");
+      persistExamCenters();
+      renderExamMarkers();
+      speak(`${normalized}으로 이름이 변경되었습니다.`, { interrupt: true });
     };
 
     document.getElementById("saveExamCenterBtn").onclick = () => {
@@ -877,7 +908,6 @@
       speak("시험장 위치 변경을 취소했습니다.", { interrupt: true });
     };
 
-    // 상단 '시험장 지정' 버튼 (기존 시험장을 누르지 않고도 바로 열기)
     const examManagerModalOverlay = document.getElementById("examManagerModalOverlay");
     document.getElementById("topExamAssignBtn").onclick = () => {
       if (mode === "drive") { speak("주행 모드에서는 시험장을 지정할 수 없습니다.", { interrupt: true }); return; }
@@ -886,45 +916,31 @@
       examManagerModalOverlay.classList.add("open");
       speak("시험장 지정 창을 열었습니다.", { interrupt: true });
     };
-    document.getElementById("closeExamManagerBtn").onclick = () => {
-      examManagerModalOverlay.classList.remove("open");
-      speak("시험장 지정 창을 닫았습니다.", { interrupt: true });
-    };
+    document.getElementById("closeExamManagerBtn").onclick = () => { examManagerModalOverlay.classList.remove("open"); };
     document.getElementById("addNewExamCenterBtn").onclick = () => {
-      const raw = document.getElementById("newExamNameInput").value;
-      const normalized = normalizeExamName(raw) || (raw.trim() ? `${raw.trim()}운전면허시험장` : null);
-      if (!normalized) {
-        speak("시험장 이름을 입력하세요.", { interrupt: true });
-        return alert("시험장 이름을 입력하세요. 예: 강남 또는 강남운전면허시험장");
-      }
+      const normalized = normalizeExamName(document.getElementById("newExamNameInput").value);
+      if (!normalized) { alert("시험장 이름을 입력하세요. 예: 강남 또는 강남운전면허시험장"); return; }
       const center = map.getCenter();
       const newItem = { id: `exam_${Date.now()}`, name: normalized, lat: center.lat, lng: center.lng };
       examCenters.push(newItem);
       activeExamId = newItem.id;
       persistExamCenters();
       renderExamMarkers();
-      speak(`${normalized} 표시를 현재 지도 위치에 추가했습니다.`, { interrupt: true });
+      speak(`${normalized} 표시를 추가했습니다.`, { interrupt: true });
     };
     document.getElementById("pickMapForSelectedExamBtn").onclick = () => {
       const targetId = activeExamId || examCenters[0]?.id;
       if (targetId) startExamPositionPick(targetId);
     };
 
-    // 핀 수정 모드 하단 '＋ 표시 추가' 버튼
     document.getElementById("addExamMarkerBtn").onclick = () => {
       const center = map.getCenter();
       const count = examCenters.length + 1;
-      const newItem = {
-        id: `exam_${Date.now()}`,
-        name: `추가시험장${count}운전면허시험장`,
-        lat: center.lat,
-        lng: center.lng
-      };
+      const newItem = { id: `exam_${Date.now()}`, name: `추가${count}운전면허시험장`, lat: center.lat, lng: center.lng };
       examCenters.push(newItem);
       activeExamId = newItem.id;
       persistExamCenters();
       startExamPositionPick(newItem.id);
-      speak("새 시험장 표시를 추가했습니다. 원하는 위치를 지도에서 눌러주세요.", { interrupt: true });
     };
 
     onValue(examCentersRef, (snap) => {
@@ -959,7 +975,6 @@
       if (document.visibilityState === "visible" && mode === "drive") setAutoWakeLock(true);
     });
 
-    // 최초 진입 내 위치 조회 + 소리 안내 강제 모달
     const gateOverlay = document.getElementById("locationGateOverlay");
     const gateStatusText = document.getElementById("gateStatusText");
 
@@ -981,11 +996,7 @@
     function lookupLocationOnce() {
       unlockAudio();
       speak("현재 위치를 조회합니다.", { interrupt: true });
-      if (!navigator.geolocation) {
-        gateStatusText.textContent = "위치 조회를 지원하지 않는 기기입니다.";
-        speak("위치 조회를 지원하지 않는 기기입니다.");
-        return;
-      }
+      if (!navigator.geolocation) { gateStatusText.textContent = "위치 조회를 지원하지 않는 기기입니다."; return; }
       gateStatusText.textContent = "위치를 불러오는 중...";
       navigator.geolocation.getCurrentPosition((pos) => {
         const { latitude, longitude, speed, heading } = pos.coords;
@@ -995,22 +1006,17 @@
         gateOverlay.classList.add("hidden");
         startGpsWatch();
         speak("현재 위치가 조회되었습니다. 메인화면입니다.", { interrupt: true });
-      }, () => {
-        gateStatusText.textContent = "위치 권한을 허용한 뒤 다시 눌러주세요.";
-        speak("위치 권한을 허용한 뒤 다시 눌러주세요.", { interrupt: true });
-      }, { enableHighAccuracy: true, timeout: 10000 });
+      }, () => { gateStatusText.textContent = "위치 권한을 허용한 뒤 다시 눌러주세요."; }, { enableHighAccuracy: true, timeout: 10000 });
     }
     document.getElementById("gateLookupBtn").onclick = (e) => { e.stopPropagation(); lookupLocationOnce(); };
     document.getElementById("locationGateCard").onclick = lookupLocationOnce;
 
-    // 도움말
     const helpModalOverlay = document.getElementById("helpModalOverlay");
     const helpTabsEl = document.getElementById("helpTabs");
     const helpContentEl = document.getElementById("helpContent");
     function renderHelpTab(idx) {
       [...helpTabsEl.children].forEach((b, i) => b.classList.toggle("active", i === idx));
       helpContentEl.innerHTML = HELP_CATEGORIES[idx].text;
-      speak(`${HELP_CATEGORIES[idx].title} 안내입니다.`, { interrupt: true });
     }
     HELP_CATEGORIES.forEach((cat, i) => {
       const btn = document.createElement("button");
@@ -1019,9 +1025,8 @@
       helpTabsEl.appendChild(btn);
     });
     document.getElementById("helpBtn").onclick = () => { helpModalOverlay.classList.add("open"); renderHelpTab(0); };
-    document.getElementById("closeHelpBtn").onclick = () => { helpModalOverlay.classList.remove("open"); speak("도움말을 닫았습니다.", { interrupt: true }); };
+    document.getElementById("closeHelpBtn").onclick = () => { helpModalOverlay.classList.remove("open"); };
 
-    // 비밀번호 인증
     const pwModalOverlay = document.getElementById("pwModalOverlay");
     const pwModalInput = document.getElementById("pwModalInput");
     function requestCourseAuth(courseKey, title, desc, onSuccess) {
@@ -1030,18 +1035,12 @@
       document.getElementById("pwModalDesc").textContent = desc;
       pwModalInput.value = "";
       pwCallback = (input) => {
-        const okAdmin = input === ADMIN_PW;
-        const okOwner = targetOwnerPw && input === String(targetOwnerPw);
-        if (!okAdmin && !okOwner) {
-          speak("비밀번호가 올바르지 않습니다.", { interrupt: true });
-          alert("비밀번호가 올바르지 않습니다.");
-          return false;
+        if (input !== ADMIN_PW && !(targetOwnerPw && input === String(targetOwnerPw))) {
+          alert("비밀번호가 올바르지 않습니다."); return false;
         }
-        onSuccess();
-        return true;
+        onSuccess(); return true;
       };
       pwModalOverlay.classList.add("open");
-      speak(`${title}을 위해 비밀번호를 입력하세요.`, { interrupt: true });
       setTimeout(() => pwModalInput.focus(), 50);
     }
     function requestAdminAuth(title, desc, onSuccess) {
@@ -1049,27 +1048,19 @@
       document.getElementById("pwModalDesc").textContent = desc;
       pwModalInput.value = "";
       pwCallback = (input) => {
-        if (input !== ADMIN_PW) {
-          speak("비밀번호가 올바르지 않습니다.", { interrupt: true });
-          alert("비밀번호가 올바르지 않습니다.");
-          return false;
-        }
-        onSuccess();
-        return true;
+        if (input !== ADMIN_PW) { alert("비밀번호가 올바르지 않습니다."); return false; }
+        onSuccess(); return true;
       };
       pwModalOverlay.classList.add("open");
-      speak(`${title}을 위해 관리자 비밀번호를 입력하세요.`, { interrupt: true });
       setTimeout(() => pwModalInput.focus(), 50);
     }
-    document.getElementById("pwModalCancelBtn").onclick = () => { pwCallback = null; pwModalOverlay.classList.remove("open"); speak("비밀번호 입력을 취소했습니다.", { interrupt: true }); };
+    document.getElementById("pwModalCancelBtn").onclick = () => { pwCallback = null; pwModalOverlay.classList.remove("open"); };
     document.getElementById("pwModalConfirmBtn").onclick = () => {
       if (!pwCallback) return;
       const cb = pwCallback;
-      const ok = cb(pwModalInput.value);
-      if (ok) { pwCallback = null; pwModalOverlay.classList.remove("open"); }
+      if (cb(pwModalInput.value)) { pwCallback = null; pwModalOverlay.classList.remove("open"); }
     };
 
-    // 모드 전환
     const modeChip = document.getElementById("modeChip");
     const mainRow = document.getElementById("mainRow");
     const driveRow = document.getElementById("driveRow");
@@ -1094,29 +1085,32 @@
       await setAutoWakeLock(isDrive);
       if (!isDrive) setRotation(0);
       else {
-        stopSimulation(); activePinIdx = 0;
-        speak("주행 모드를 시작합니다. 화면이 자동으로 유지됩니다.", { interrupt: true });
+        activePinIdx = 0;
+        speak("주행 모드를 시작합니다.", { interrupt: true });
         if (lastPos) updatePositionUI(lastPos.lat, lastPos.lng, lastPos.kmh, lastPos.heading);
       }
       renderPins();
     }
 
     document.getElementById("driveModeBtn").onclick = () => setMode("drive");
-    document.getElementById("exitDriveModeBtn").onclick = () => { speak("주행 모드를 종료하고 메인화면으로 돌아갑니다.", { interrupt: true }); setMode("main"); };
+    // 주행 모드 종료 시 시뮬레이션 모드도 함께 종료
+    document.getElementById("exitDriveModeBtn").onclick = () => {
+      stopSimulation();
+      speak("주행 모드와 시뮬레이션을 종료합니다.", { interrupt: true });
+      setMode("main");
+    };
     document.getElementById("recenterBtn").onclick = () => {
-      speak("내 위치 중심으로 이동합니다.", { interrupt: true });
       if (lastPos) map.setView([lastPos.lat, lastPos.lng], 17);
     };
 
     pinEditGateBtn.onclick = () => {
-      if (mode === "edit") { speak("핀 수정 모드를 종료합니다.", { interrupt: true }); setMode("main"); return; }
+      if (mode === "edit") { setMode("main"); return; }
       const authFn = loadedCourseId
         ? (cb) => requestCourseAuth(loadedCourseId, "핀 수정 모드", "작성자 또는 관리자 비밀번호를 입력하세요.", cb)
         : (cb) => requestAdminAuth("핀 수정 모드", "관리자 비밀번호를 입력하세요.", cb);
-      authFn(() => { setMode("edit"); speak("핀 수정 모드가 열렸습니다. 표시 추가 버튼으로 시험장을 추가할 수 있습니다.", { interrupt: true }); });
+      authFn(() => setMode("edit"));
     };
 
-    // 관리자 블러
     function applyAdminBlurUI() {
       document.getElementById("adminBlurOverlay").classList.toggle("hidden", adminListUnlocked);
       document.getElementById("adminLockedContent").classList.toggle("blurred", !adminListUnlocked);
@@ -1125,16 +1119,14 @@
     function unlockAdminList() {
       requestAdminAuth("관리자 모드", "관리자 비밀번호를 입력하세요.", () => {
         adminListUnlocked = true; applyAdminBlurUI();
-        speak("관리자 핀 순서 목록이 해제되었습니다.", { interrupt: true });
       });
     }
     document.getElementById("adminUnlockBtn").onclick = () => {
-      if (adminListUnlocked) { adminListUnlocked = false; applyAdminBlurUI(); speak("관리자 핀 순서 목록을 잠갔습니다.", { interrupt: true }); }
+      if (adminListUnlocked) { adminListUnlocked = false; applyAdminBlurUI(); }
       else unlockAdminList();
     };
     document.getElementById("adminOverlayUnlockBtn").onclick = unlockAdminList;
 
-    // 핀 모달
     const pinModalOverlay = document.getElementById("pinModalOverlay");
     const modalActionSelect = document.getElementById("modalActionSelect");
     const modalLaneSelect = document.getElementById("modalLaneSelect");
@@ -1152,7 +1144,6 @@
       modalLaneSelect.value = p.lane || "none";
       modalMemoInput.value = p.memo || "";
       pinModalOverlay.classList.add("open");
-      speak(`${idx + 1}번 핀 수정 창을 열었습니다.`, { interrupt: true });
       renderPins();
     }
 
@@ -1161,7 +1152,7 @@
       await update(ref(db, `courses/${loadedCourseId}`), { pins, updatedAt: Date.now() });
     }
 
-    document.getElementById("closePinModalBtn").onclick = () => { editingPinIdx = null; pinModalOverlay.classList.remove("open"); speak("핀 수정을 닫았습니다.", { interrupt: true }); };
+    document.getElementById("closePinModalBtn").onclick = () => { editingPinIdx = null; pinModalOverlay.classList.remove("open"); };
     document.getElementById("savePinModalBtn").onclick = async () => {
       if (editingPinIdx === null) return;
       const idx = editingPinIdx;
@@ -1170,14 +1161,12 @@
       pins[idx].memo = modalMemoInput.value.trim();
       announced.clear(); editingPinIdx = null; pinModalOverlay.classList.remove("open");
       renderPins(); await drawRoute(); await syncLoadedCourseToDb();
-      speak(`${idx + 1}번 핀이 저장되었습니다.`, { interrupt: true });
     };
     document.getElementById("delPinModalBtn").onclick = async () => {
       if (editingPinIdx === null) return;
       const idx = editingPinIdx;
       pins.splice(idx, 1); selectedPinIdx = null; announced.clear(); editingPinIdx = null; pinModalOverlay.classList.remove("open");
       renderPins(); await drawRoute(); await syncLoadedCourseToDb();
-      speak(`${idx + 1}번 핀이 삭제되었습니다.`, { interrupt: true });
     };
 
     const mapRotator = document.getElementById("mapRotator");
@@ -1199,8 +1188,7 @@
     compassBtn.onclick = () => {
       setRotation(0);
       const active = examCenters.find((e) => e.id === activeExamId) || examCenters[0];
-      if (mode !== "drive" && active) { map.setView([active.lat, active.lng], 16); speak(`정북 정렬 후 ${active.name} 위치로 이동합니다.`, { interrupt: true }); }
-      else speak("정북으로 정렬했습니다.", { interrupt: true });
+      if (mode !== "drive" && active) map.setView([active.lat, active.lng], 16);
     };
 
     function haversine(lat1, lon1, lat2, lon2) {
@@ -1292,14 +1280,12 @@
       if (editingExamId) {
         draftExamCenter = [e.latlng.lat, e.latlng.lng];
         renderExamMarkers();
-        speak("시험장 위치가 선택되었습니다. 저장을 눌러주세요.", { interrupt: true });
         return;
       }
       if (mode !== "edit") return;
       pins.push({ lat: e.latlng.lat, lng: e.latlng.lng, action: pins.length === 0 ? "start" : "straight", lane: "none", memo: "" });
       selectedPinIdx = pins.length - 1; announced.clear();
       renderPins(); drawRoute(); syncLoadedCourseToDb();
-      speak(`${pins.length}번 핀이 추가되었습니다.`, { interrupt: true });
     });
 
     function renderPins() {
@@ -1332,13 +1318,11 @@
           L.DomEvent.stopPropagation(ev);
           selectedPinIdx = idx; renderPins();
           if (editable) openPinModal(idx);
-          else speak(`${idx + 1}번 핀을 선택했습니다.`, { interrupt: true });
         });
         marker.on("dragend", async (ev) => {
           if (!editable) return;
           const pos = ev.target.getLatLng(); pins[idx].lat = pos.lat; pins[idx].lng = pos.lng;
           await drawRoute(); await syncLoadedCourseToDb();
-          speak(`${idx + 1}번 핀 위치가 변경되었습니다.`, { interrupt: true });
         });
         markers.push(marker);
       });
@@ -1349,7 +1333,6 @@
       selectedPinIdx = idx; renderPins();
       const p = pins[idx];
       if (p) map.setView([p.lat, p.lng], Math.max(map.getZoom(), 17));
-      speak(`${idx + 1}번 핀으로 이동합니다.`, { interrupt: true });
     };
     window._movePin = async (idx, dir) => {
       if (mode !== "edit") return;
@@ -1357,7 +1340,6 @@
       if (t < 0 || t >= pins.length) return;
       [pins[idx], pins[t]] = [pins[t], pins[idx]]; selectedPinIdx = t; announced.clear();
       renderPins(); await drawRoute(); await syncLoadedCourseToDb();
-      speak(`${idx + 1}번 핀 순서가 변경되었습니다.`, { interrupt: true });
     };
 
     function renderPinsList() {
@@ -1446,16 +1428,14 @@
 
         if (["left", "right", "uturn", "underpass"].includes(targetPin.action)) {
           const k200 = `${activePinIdx}_200`, k100 = `${activePinIdx}_100`, k30 = `${activePinIdx}_30`;
-          if (dist <= 225 && dist > 140 && !announced.has(k200)) { announced.add(k200); speak(`200미터 앞 ${actInfo.label}입니다.${guide ? ` ${guide}.` : ""}`); }
+          if (dist <= 225 && dist > 140 && !announced.has(k200)) { announced.add(k200); speak(`200미터 앞 ${actInfo.label}입니다.`); }
           else if (dist <= 115 && dist > 60 && !announced.has(k100)) { announced.add(k100); speak(`100미터 앞 ${actInfo.label}입니다.`); }
           else if (dist <= 35 && dist > 5 && !announced.has(k30)) { announced.add(k30); speak(`잠시 후 ${actInfo.label}입니다.`); }
         }
       }
     }
 
-    function getCourseCategory(c) {
-      return normalizeExamName(c.category) || DEFAULT_EXAM_NAME;
-    }
+    function getCourseCategory(c) { return normalizeExamName(c.category) || DEFAULT_EXAM_NAME; }
 
     function renderCategoryFilterBar() {
       const bar = document.getElementById("categoryFilterBar");
@@ -1469,10 +1449,7 @@
         </button>
       `).join("");
     }
-    window._setCategory = (cat) => {
-      selectedCategory = cat; renderCategoryFilterBar(); renderSavedCourses();
-      speak(cat === "ALL" ? "전체 시험장 목록을 표시합니다." : `${cat} 목록을 표시합니다.`, { interrupt: true });
-    };
+    window._setCategory = (cat) => { selectedCategory = cat; renderCategoryFilterBar(); renderSavedCourses(); };
 
     function renderSavedCourses() {
       const box = document.getElementById("savedCoursesList");
@@ -1482,12 +1459,11 @@
         const cat = getCourseCategory(c);
         const copyBadge = c.isCopy ? `<span class="copy-badge">사본</span>` : "";
         const originLine = c.isCopy && c.originName ? `<div class="origin-sub">원본: ${c.originName}</div>` : "";
-        const dateText = formatUpdatedDate(c.updatedAt || c.createdAt);
         return `
         <div class="course-item">
           <div>
             <strong>${c.name || "이름 없음"}</strong>${copyBadge}
-            <div class="meta-sub">${cat} · ${dateText}</div>
+            <div class="meta-sub">${cat} · ${formatUpdatedDate(c.updatedAt || c.createdAt)}</div>
             ${originLine}
           </div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;">
@@ -1510,7 +1486,6 @@
       renderPins();
       drawRoute().then(() => { if (routeLine) map.fitBounds(routeLine.getBounds(), { padding: [50, 50] }); });
       document.getElementById("drawer").classList.remove("open");
-      speak(`${c.name} 코스를 불러왔습니다.`, { interrupt: true });
     };
 
     const saveCourseModalOverlay = document.getElementById("saveCourseModalOverlay");
@@ -1519,15 +1494,14 @@
     const saveOwnerPwInput = document.getElementById("saveOwnerPwInput");
 
     document.getElementById("openSaveCourseBtn").onclick = () => {
-      if (!pins.length) { speak("먼저 지도에 핀을 찍어주세요.", { interrupt: true }); return alert("먼저 지도에 핀을 찍어주세요."); }
+      if (!pins.length) return alert("먼저 지도에 핀을 찍어주세요.");
       const activeExam = examCenters.find((e) => e.id === activeExamId)?.name || DEFAULT_EXAM_NAME;
       saveExamInput.value = selectedCategory !== "ALL" ? selectedCategory : activeExam;
       saveCourseCodeInput.value = "";
       saveOwnerPwInput.value = "";
       saveCourseModalOverlay.classList.add("open");
-      speak("새 코스 저장 창을 열었습니다.", { interrupt: true });
     };
-    document.getElementById("cancelSaveCourseBtn").onclick = () => { saveCourseModalOverlay.classList.remove("open"); speak("코스 저장을 취소했습니다.", { interrupt: true }); };
+    document.getElementById("cancelSaveCourseBtn").onclick = () => { saveCourseModalOverlay.classList.remove("open"); };
     saveCourseCodeInput.addEventListener("input", () => {
       const exam = normalizeExamName(saveExamInput.value) || DEFAULT_EXAM_NAME;
       const region = exam.replace("운전면허시험장", "");
@@ -1540,27 +1514,22 @@
 
     document.getElementById("confirmSaveCourseBtn").onclick = async () => {
       const examName = normalizeExamName(saveExamInput.value);
-      if (!examName) { speak("시험장 이름 형식을 확인하세요.", { interrupt: true }); return alert("시험장 이름은 (지명)운전면허시험장 형식으로 입력하세요."); }
+      if (!examName) return alert("시험장 이름 형식을 확인하세요.");
       const courseName = normalizeCourseName(saveCourseCodeInput.value, examName);
-      if (!courseName) { speak("코스 이름 형식을 확인하세요.", { interrupt: true }); return alert("코스 이름은 (시험장지명)(대문자 알파벳 1개) 형식으로 입력하세요. 예: 용인A"); }
+      if (!courseName) return alert("코스 이름은 (시험장지명)(대문자 알파벳 1개) 형식으로 입력하세요.");
       const ownerPw = saveOwnerPwInput.value.trim();
-      if (!/^\d{4}$/.test(ownerPw)) { speak("작성자 비밀번호는 숫자 4자리로 입력하세요.", { interrupt: true }); return alert("작성자 비밀번호는 숫자 4자리로 입력하세요."); }
-
+      if (!/^\d{4}$/.test(ownerPw)) return alert("작성자 비밀번호는 숫자 4자리로 입력하세요.");
       const now = Date.now();
       const payload = { name: courseName, category: examName, pins, ownerPw, isCopy: false, originName: null, createdAt: now, updatedAt: now };
       const created = await push(coursesRef, payload);
-      loadedCourseId = created.key;
-      loadedCourseData = { ...payload };
-      updateLoadedCourseBanner();
+      loadedCourseId = created.key; loadedCourseData = { ...payload }; updateLoadedCourseBanner();
       saveCourseModalOverlay.classList.remove("open");
-      speak(`${courseName} 코스가 저장되었습니다.`, { interrupt: true });
     };
 
     document.getElementById("overwriteCourseBtn").onclick = () => {
       if (!loadedCourseId || !pins.length) return;
       requestCourseAuth(loadedCourseId, "덮어쓰기 저장", "작성자 또는 관리자 비밀번호를 입력하세요.", async () => {
         await update(ref(db, `courses/${loadedCourseId}`), { pins, updatedAt: Date.now() });
-        speak(`${loadedCourseData.name} 코스가 덮어쓰기 저장되었습니다.`, { interrupt: true });
         alert("저장되었습니다.");
       });
     };
@@ -1570,15 +1539,10 @@
       const originName = loadedCourseData.originName || loadedCourseData.name;
       const category = getCourseCategory(loadedCourseData);
       const region = category.replace("운전면허시험장", "");
-      const copyName = `${region}A`;
       const now = Date.now();
-      const payload = { name: copyName, category, pins, ownerPw: loadedCourseData.ownerPw || ADMIN_PW, isCopy: true, originName, createdAt: now, updatedAt: now };
+      const payload = { name: `${region}A`, category, pins, ownerPw: loadedCourseData.ownerPw || ADMIN_PW, isCopy: true, originName, createdAt: now, updatedAt: now };
       const created = await push(coursesRef, payload);
-      loadedCourseId = created.key;
-      loadedCourseData = { ...payload };
-      updateLoadedCourseBanner();
-      speak(`원본 ${originName}의 사본이 저장되었습니다.`, { interrupt: true });
-      alert(`사본이 저장되었습니다. (원본: ${originName})`);
+      loadedCourseId = created.key; loadedCourseData = { ...payload }; updateLoadedCourseBanner();
     };
 
     const renameModalOverlay = document.getElementById("renameModalOverlay");
@@ -1587,54 +1551,46 @@
       const c = courseCache[key];
       if (!c) return;
       requestCourseAuth(key, "코스 이름 변경", "작성자 또는 관리자 비밀번호를 입력하세요.", () => {
-        pendingRenameKey = key;
-        renameCourseInput.value = c.name || "";
-        renameModalOverlay.classList.add("open");
+        pendingRenameKey = key; renameCourseInput.value = c.name || ""; renameModalOverlay.classList.add("open");
       });
     };
-    document.getElementById("cancelRenameBtn").onclick = () => { pendingRenameKey = null; renameModalOverlay.classList.remove("open"); speak("이름 변경을 취소했습니다.", { interrupt: true }); };
+    document.getElementById("cancelRenameBtn").onclick = () => { pendingRenameKey = null; renameModalOverlay.classList.remove("open"); };
     document.getElementById("confirmRenameBtn").onclick = async () => {
       if (!pendingRenameKey) return;
       const c = courseCache[pendingRenameKey];
       if (!c) return;
-      const cat = getCourseCategory(c);
-      const nextName = normalizeCourseName(renameCourseInput.value, cat);
-      if (!nextName) { speak("코스 이름 형식을 확인하세요.", { interrupt: true }); return alert("코스 이름은 (시험장지명)(대문자 알파벳 1개) 형식으로 입력하세요."); }
+      const nextName = normalizeCourseName(renameCourseInput.value, getCourseCategory(c));
+      if (!nextName) return alert("코스 이름 형식을 확인하세요.");
       const updateObj = { name: nextName, updatedAt: Date.now() };
       if (c.isCopy) updateObj.originName = c.originName || c.name;
       await update(ref(db, `courses/${pendingRenameKey}`), updateObj);
       pendingRenameKey = null; renameModalOverlay.classList.remove("open");
-      speak(`코스 이름이 ${nextName}으로 변경되었습니다.`, { interrupt: true });
     };
 
     window._openDeleteCourse = (key) => {
       const c = courseCache[key];
       if (!c) return;
-      requestCourseAuth(key, "코스 삭제", `"${c.name || "코스"}" 삭제를 위해 작성자 또는 관리자 비밀번호를 입력하세요.`, async () => {
+      requestCourseAuth(key, "코스 삭제", `"${c.name || "코스"}" 삭제를 위해 비밀번호를 입력하세요.`, async () => {
         await remove(ref(db, `courses/${key}`));
         if (loadedCourseId === key) clearDisplayedCourse();
-        speak(`${c.name || "코스"}가 삭제되었습니다.`, { interrupt: true });
       });
     };
 
     const refreshModalOverlay = document.getElementById("refreshModalOverlay");
-    const openRefreshModal = () => { refreshModalOverlay.classList.add("open"); speak("새로고침 하시겠습니까? 화면의 코스가 사라집니다.", { interrupt: true }); };
+    const openRefreshModal = () => refreshModalOverlay.classList.add("open");
     document.getElementById("brandReloadBtn").onclick = openRefreshModal;
     document.getElementById("refreshBtn").onclick = openRefreshModal;
-    document.getElementById("confirmRefreshNo").onclick = () => { refreshModalOverlay.classList.remove("open"); speak("새로고침을 취소했습니다.", { interrupt: true }); };
-    document.getElementById("confirmRefreshYes").onclick = () => { clearDisplayedCourse(); refreshModalOverlay.classList.remove("open"); speak("새로고침합니다.", { interrupt: true }); location.reload(); };
+    document.getElementById("confirmRefreshNo").onclick = () => refreshModalOverlay.classList.remove("open");
+    document.getElementById("confirmRefreshYes").onclick = () => { clearDisplayedCourse(); location.reload(); };
 
-    document.getElementById("drawerBtn").onclick = () => { document.getElementById("drawer").classList.add("open"); speak("목록과 저장 서랍을 열었습니다.", { interrupt: true }); };
-    document.getElementById("closeDrawerBtn").onclick = () => { document.getElementById("drawer").classList.remove("open"); speak("서랍을 닫았습니다.", { interrupt: true }); };
-    document.getElementById("clearPinsBtn").onclick = () => {
-      if (confirm("현재 화면의 핀을 모두 지울까요?")) { clearDisplayedCourse(); speak("화면의 핀을 초기화했습니다.", { interrupt: true }); }
-    };
+    document.getElementById("drawerBtn").onclick = () => document.getElementById("drawer").classList.add("open");
+    document.getElementById("closeDrawerBtn").onclick = () => document.getElementById("drawer").classList.remove("open");
+    document.getElementById("clearPinsBtn").onclick = () => { if (confirm("현재 화면의 핀을 모두 지울까요?")) clearDisplayedCourse(); };
 
     document.getElementById("routeModeBtn").onclick = (e) => {
       routeMode = routeMode === "direct" ? "road" : "direct";
       e.target.textContent = routeMode === "direct" ? "📏 핀 순서 직결" : "🛣 도로 따라";
       drawRoute();
-      speak(routeMode === "direct" ? "핀 순서 직결 경로로 변경했습니다." : "도로 따라 경로로 변경했습니다.", { interrupt: true });
     };
 
     const simBar = document.getElementById("simBar");
@@ -1646,17 +1602,24 @@
       if (announce) speak(`시뮬레이션 ${simSpeed}배속입니다.`, { interrupt: true });
     }
 
-    document.getElementById("simToggleBtn").onclick = () => {
-      if (routeCoords.length < 2) { speak("핀을 2개 이상 찍어 경로를 만들어주세요.", { interrupt: true }); return alert("핀을 2개 이상 찍어 경로를 만들어주세요."); }
+    function toggleSimulationBar() {
+      if (routeCoords.length < 2) return alert("핀을 2개 이상 찍어 경로를 만들어주세요.");
       const willShow = !simBar.classList.contains("show");
       stopSimulation();
-      if (!willShow) { speak("시뮬레이션 바를 닫았습니다.", { interrupt: true }); return; }
+      if (!willShow) return;
       simBar.classList.add("show"); simMeters = 0; activePinIdx = 0; simSlider.value = 0;
       const start = sampleRouteAtMeters(0);
       if (start) updatePositionUI(start.pt[0], start.pt[1], BASE_SIM_MPS * simSpeed * 3.6, start.heading);
-      speak("시뮬레이션 바를 열었습니다.", { interrupt: true });
+      speak("시뮬레이션 모드를 시작합니다.", { interrupt: true });
+    }
+    document.getElementById("simToggleBtn").onclick = toggleSimulationBar;
+    document.getElementById("driveSimToggleBtn").onclick = toggleSimulationBar;
+    // 시뮬레이션만 종료: 주행 모드는 그대로 유지
+    document.getElementById("simCloseBtn").onclick = () => {
+      stopSimulation();
+      speak("시뮬레이션 모드를 종료했습니다.", { interrupt: true });
     };
-    document.getElementById("simCloseBtn").onclick = () => { stopSimulation(); speak("시뮬레이션을 종료했습니다.", { interrupt: true }); };
+
     simSpeedSelect.onchange = (e) => applySimSpeed(e.target.value, true);
     simSpeedBtn.onclick = () => applySimSpeed(SPEED_STEPS[(SPEED_STEPS.indexOf(simSpeed) + 1) % SPEED_STEPS.length], true);
 
@@ -1668,10 +1631,9 @@
     };
 
     document.getElementById("simPlayBtn").onclick = (e) => {
-      if (simTimer) { clearInterval(simTimer); simTimer = null; simLastTick = 0; e.target.textContent = "▶"; speak("시뮬레이션을 일시정지했습니다.", { interrupt: true }); return; }
+      if (simTimer) { clearInterval(simTimer); simTimer = null; simLastTick = 0; e.target.textContent = "▶"; return; }
       if (simMeters >= totalRouteMeters) simMeters = 0;
       simLastTick = performance.now(); e.target.textContent = "⏸";
-      speak("시뮬레이션을 시작합니다.", { interrupt: true });
       simTimer = setInterval(() => {
         const now = performance.now();
         const dt = Math.min(0.25, (now - simLastTick) / 1000);
@@ -1682,7 +1644,7 @@
           e.target.textContent = "▶"; simSlider.value = 1000;
           const end = sampleRouteAtMeters(simMeters);
           if (end) updatePositionUI(end.pt[0], end.pt[1], 0, end.heading);
-          speak("시뮬레이션이 종료되었습니다.", { interrupt: true }); return;
+          return;
         }
         simSlider.value = Math.round((simMeters / totalRouteMeters) * 1000);
         const s = sampleRouteAtMeters(simMeters);
