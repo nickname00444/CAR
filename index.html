@@ -582,6 +582,8 @@
     const DEFAULT_EXAM_NAME = "용인운전면허시험장";
     const DEFAULT_EXAM_CENTER = [37.28561, 127.10592];
 
+    const SPECIAL_ACTIONS = ["left", "right", "uturn", "underpass"];
+
     const ACTIONS = {
       straight: { label: "직진", icon: "↑", laneGuide: "" },
       left: { label: "좌회전", icon: "↰", laneGuide: "1차선 좌회전 차로로 이동하세요" },
@@ -752,11 +754,24 @@
       return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
     }
 
-    // 추론 없이 입력된 action 값 그대로 사용
     function getPinAction(idx) {
       const p = pins[idx];
       if (!p) return "straight";
       return p.action || "straight";
+    }
+
+    // 진행 상황(activePinIdx) 앞쪽 핀 중 특정 상황(좌/우회전, 유턴, 지하차도) 중 가장 가까운 핀 1개만 반환
+    function findNearestAheadSpecialPin(lat, lng) {
+      let best = null;
+      for (let i = activePinIdx; i < pins.length; i++) {
+        const act = getPinAction(i);
+        if (!SPECIAL_ACTIONS.includes(act)) continue;
+        const dist = haversine(lat, lng, pins[i].lat, pins[i].lng);
+        if (!best || dist < best.dist) {
+          best = { idx: i, pin: pins[i], action: act, dist };
+        }
+      }
+      return best;
     }
 
     const primaryCenter = examCenters[0] || { lat: DEFAULT_EXAM_CENTER[0], lng: DEFAULT_EXAM_CENTER[1] };
@@ -1416,30 +1431,23 @@
 
       if (pins.length >= 1) {
         if (activePinIdx >= pins.length) activePinIdx = pins.length - 1;
-        const distToCurrent = haversine(lat, lng, pins[activePinIdx].lat, pins[activePinIdx].lng);
-        if (distToCurrent < 25 && activePinIdx < pins.length - 1) {
-          const passedAct = getPinAction(activePinIdx);
-          const passKey = `${activePinIdx}_pass`;
-          if (!announced.has(passKey) && ["left", "right", "uturn", "underpass", "end"].includes(passedAct)) {
-            announced.add(passKey);
-            speak(`${activePinIdx + 1}번 핀 ${(ACTIONS[passedAct] || ACTIONS.straight).label} 구간입니다.`);
-          }
+        if (haversine(lat, lng, pins[activePinIdx].lat, pins[activePinIdx].lng) < 25 && activePinIdx < pins.length - 1) {
           activePinIdx++;
         }
-        const targetPin = pins[activePinIdx];
-        const actCode = getPinAction(activePinIdx);
-        const dist = Math.round(haversine(lat, lng, targetPin.lat, targetPin.lng));
-        const actInfo = ACTIONS[actCode] || ACTIONS.straight;
-        const laneInfo = LANES[targetPin.lane || "none"] || LANES.none;
-        const guide = laneInfo.badge ? `${laneInfo.label}으로 이동하세요` : actInfo.laneGuide;
 
-        navIcon.textContent = actInfo.icon;
-        navDist.textContent = dist >= 1000 ? `${(dist / 1000).toFixed(1)}km` : `${dist}m`;
-        navText.textContent = `${activePinIdx + 1}번 핀 ${actInfo.label}${targetPin.memo ? ` · ${targetPin.memo}` : ""}`;
-        navLane.textContent = guide ? `권장: ${guide}` : "";
+        const nearestSpecial = findNearestAheadSpecialPin(lat, lng);
+        if (nearestSpecial) {
+          const dist = Math.round(nearestSpecial.dist);
+          const actInfo = ACTIONS[nearestSpecial.action] || ACTIONS.straight;
+          const laneInfo = LANES[nearestSpecial.pin.lane || "none"] || LANES.none;
+          const guide = laneInfo.badge ? `${laneInfo.label}으로 이동하세요` : actInfo.laneGuide;
 
-        if (["left", "right", "uturn", "underpass"].includes(actCode)) {
-          const k200 = `${activePinIdx}_200`, k100 = `${activePinIdx}_100`, k30 = `${activePinIdx}_30`;
+          navIcon.textContent = actInfo.icon;
+          navDist.textContent = dist >= 1000 ? `${(dist / 1000).toFixed(1)}km` : `${dist}m`;
+          navText.textContent = `${nearestSpecial.idx + 1}번 핀 ${actInfo.label}${nearestSpecial.pin.memo ? ` · ${nearestSpecial.pin.memo}` : ""}`;
+          navLane.textContent = guide ? `권장: ${guide}` : "";
+
+          const k200 = `${nearestSpecial.idx}_200`, k100 = `${nearestSpecial.idx}_100`, k30 = `${nearestSpecial.idx}_30`;
           if (dist <= 225 && dist > 140 && !announced.has(k200)) { announced.add(k200); speak(`200미터 앞 ${actInfo.label}입니다.${guide ? ` ${guide}.` : ""}`); }
           else if (dist <= 115 && dist > 60 && !announced.has(k100)) { announced.add(k100); speak(`100미터 앞 ${actInfo.label}입니다.`); }
           else if (dist <= 35 && dist > 5 && !announced.has(k30)) { announced.add(k30); speak(`잠시 후 ${actInfo.label}입니다.`); }
